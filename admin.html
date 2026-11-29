@@ -608,6 +608,12 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
     }
   }
 
+  // Todo lo que escribe otra persona (nombre, mail, consulta) pasa por acá antes
+  // de entrar a un innerHTML. Sin esto, un registro con nombre
+  // "<img src=x onerror=…>" corre en la sesión del admin y se lleva su token.
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
   function renderRow(uid, user, xp, accType){
     const lvl = levelFor(xp);
     const acc = (accType === 'cliente') ? 'cliente' : 'comunidad';
@@ -621,16 +627,16 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
       : (isUserMod ? `<span class="role-pill mod">✦ moderador</span>` : '');
     tr.innerHTML = `
       <td>
-        <div class="u-name">${name}</div>
-        ${email ? `<div class="u-email">${email}</div>` : ''}
-        <div class="u-uid">${uid}</div>
+        <div class="u-name">${esc(name)}</div>
+        ${email ? `<div class="u-email">${esc(email)}</div>` : ''}
+        <div class="u-uid">${esc(uid)}</div>
         ${rolePill}
       </td>
       <td>
         <span class="acc-pill ${acc}">${acc}</span>
       </td>
       <td>
-        <span class="u-xp">${xp} XP</span><br>
+        <span class="u-xp">${Number(xp) || 0} XP</span><br>
         <span style="color:rgba(240,237,230,0.35);font-size:8px;letter-spacing:0.12em;">${lvl.name}</span>
       </td>
       <td></td>
@@ -639,7 +645,7 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
     // Link a perfil
     const perfilLink = document.createElement('a');
     perfilLink.className = 'btn-link-sm';
-    perfilLink.href = `perfil.html?uid=${uid}`;
+    perfilLink.href = `perfil.html?uid=${encodeURIComponent(uid)}`;
     perfilLink.textContent = '⌬ PERFIL';
     perfilLink.style.cssText = 'display:inline-block;font-family:var(--mono);font-size:8px;letter-spacing:0.15em;color:rgba(184,255,0,0.5);text-decoration:none;border:1px solid rgba(184,255,0,0.2);padding:3px 8px;margin-bottom:5px;transition:all 0.2s;';
     perfilLink.addEventListener('mouseenter',()=>{ perfilLink.style.color='var(--acid)'; perfilLink.style.borderColor='rgba(184,255,0,0.5)'; });
@@ -759,7 +765,7 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
       const u = USERS_CACHE[uid] || {};
       const label = u.name ? `${u.name}${u.email ? ' — ' + u.email : ''}` : (u.email || uid);
       const checked = prevChecked.has(uid) ? ' checked' : '';
-      return `<label class="pd-user-item"><input type="checkbox" value="${uid}"${checked}> ${label}</label>`;
+      return `<label class="pd-user-item"><input type="checkbox" value="${esc(uid)}"${checked}> ${esc(label)}</label>`;
     }).join('');
     pdUserList.querySelectorAll('input').forEach(inp=>{
       inp.addEventListener('change', updatePdUserCount);
@@ -888,13 +894,13 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
         const d = new Date(lead.ts || Date.now());
         row.innerHTML = `
           <div class="lead-head">
-            <div><span class="lead-name">${lead.name || '—'}</span> · <span class="lead-email">${lead.email || ''}</span></div>
+            <div><span class="lead-name">${esc(lead.name || '—')}</span> · <span class="lead-email">${esc(lead.email || '')}</span></div>
             <div class="lead-meta">
-              <span class="lead-svc">${lead.service || 'general'}</span>
-              <span class="lead-date">${d.toLocaleString('es-AR')}</span>
+              <span class="lead-svc">${esc(lead.service || 'general')}</span>
+              <span class="lead-date">${esc(d.toLocaleString('es-AR'))}</span>
             </div>
           </div>
-          <div class="lead-msg">${lead.message || ''}</div>
+          <div class="lead-msg">${esc(lead.message || '')}</div>
           <div class="lead-actions">
             <button class="lead-toggle">${isDone ? 'MARCAR PENDIENTE' : 'MARCAR RESUELTO'}</button>
             <button class="lead-delete">BORRAR</button>
@@ -936,8 +942,8 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
         const row = document.createElement('div');
         row.className = 'bgl-row';
         row.innerHTML = `
-          <video src="${loop.url}" muted loop autoplay playsinline></video>
-          <div class="bgl-name">${loop.name || 'sin nombre'}</div>
+          <video src="${esc(/^https?:\/\//i.test(loop.url || '') ? loop.url : '')}" muted loop autoplay playsinline></video>
+          <div class="bgl-name">${esc(loop.name || 'sin nombre')}</div>
           <button class="bgl-delete">QUITAR</button>
         `;
         row.querySelector('.bgl-delete').addEventListener('click', async ()=>{

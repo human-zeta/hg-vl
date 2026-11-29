@@ -1439,6 +1439,12 @@ body.visual-mode #exit-visual{z-index:9000!important;}
 </div>
 
 <script>
+// Lo que escribe otra persona (nombre y autor de un shader, material) se escapa
+// antes de entrar a un innerHTML: el repo global acepta shaders de cualquiera.
+function hgEsc(s){
+  return String(s ?? '').replace(/[&<>"']/g,
+    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 // ─────────────────────────────────────────────
 // CURSOR
 // ─────────────────────────────────────────────
@@ -2402,8 +2408,8 @@ function renderRepoList(){
     if(item.thumb){const img=document.createElement('img');img.src=item.thumb;img.alt='';thumb.appendChild(img);}
     const info=document.createElement('div');info.className='r-info';
     const isNew=(Date.now()-item.ts)<86400000;
-    info.innerHTML=`<div class="r-name">${item.name}</div>
-      <div class="r-author">${item.author||'anon'} · ${item.date||''}</div>
+    info.innerHTML=`<div class="r-name">${hgEsc(item.name)}</div>
+      <div class="r-author">${hgEsc(item.author||'anon')} · ${hgEsc(item.date||'')}</div>
       ${isNew?'<div class="r-new">● NUEVO</div>':''}`;
     const load=document.createElement('button');
     load.className='r-load';load.textContent='CARGAR';
@@ -2571,7 +2577,7 @@ function renderGallery(){
 
     const info = document.createElement('div');
     info.className='g-info';
-    info.innerHTML=`<div class="g-name">${item.name}</div><div class="g-date">${item.date}</div>`;
+    info.innerHTML=`<div class="g-name">${hgEsc(item.name)}</div><div class="g-date">${hgEsc(item.date)}</div>`;
 
     const actions = document.createElement('div');
     actions.className='g-actions';
@@ -2925,10 +2931,10 @@ document.querySelectorAll('.rev,.mline').forEach(el=>obs.observe(el));
       items.forEach(item=>{
         const a = document.createElement('a');
         a.className = 'ex-item';
-        a.href = item.url || '#';
+        a.href = /^https?:\/\//i.test(item.url || '') ? item.url : '#';
         a.target = '_blank';
         a.rel = 'noopener';
-        a.innerHTML = `<div class="ex-name">${item.title || 'Sin título'}</div>${item.desc ? `<div class="ex-desc">${item.desc}</div>` : ''}`;
+        a.innerHTML = `<div class="ex-name">${hgEsc(item.title || 'Sin título')}</div>${item.desc ? `<div class="ex-desc">${hgEsc(item.desc)}</div>` : ''}`;
         exList.appendChild(a);
       });
     }catch(e){

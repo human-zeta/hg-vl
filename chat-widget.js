@@ -139,7 +139,7 @@
 
   function escHtml(s){
     if(!s) return '';
-    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
 
   function timeLabel(ts){
@@ -319,10 +319,10 @@
       }
       msgs.innerHTML = list.map(m => {
         const del = (isStaff || (session && m.uid === session.uid))
-          ? `<button class="hgchat-del" data-mid="${m.id}" title="Borrar">✕</button>` : '';
+          ? `<button class="hgchat-del" data-mid="${escHtml(m.id)}" title="Borrar">✕</button>` : '';
         const name = (nameCache[m.uid]) || m.name || '?';
         return `<div class="hgchat-msg">
-          <span class="hgchat-name">${escHtml(name)}</span>${escHtml(m.text || '')}<span class="hgchat-time">${timeLabel(m.ts)}</span>${del}
+          <span class="hgchat-name">${escHtml(name)}</span>${escHtml(m.text || '')}<span class="hgchat-time">${escHtml(timeLabel(m.ts))}</span>${del}
         </div>`;
       }).join('');
       msgs.querySelectorAll('.hgchat-del').forEach(btn=>{
@@ -346,7 +346,9 @@
           return;
         }
         const data = await r.json();
-        const list = data ? Object.entries(data).map(([id,m]) => ({ id, ...m })).sort((a,b)=>(a.ts||0)-(b.ts||0)) : [];
+        // La clave de Firebase manda: un campo `id` escrito dentro del mensaje
+        // no puede pisarla (antes `{ id, ...m }` dejaba que el mensaje la eligiera).
+        const list = data ? Object.entries(data).map(([id,m]) => ({ ...m, id })).sort((a,b)=>(a.ts||0)-(b.ts||0)) : [];
         await resolveNames(list);
         renderMessages(list);
         if(list.length){

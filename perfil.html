@@ -371,6 +371,17 @@ body.is-own #discord-sec{display:block;}
 </div><!-- /wrap -->
 
 <script>
+// Este perfil lo ve cualquiera y sus datos los escribe su dueño (redes, fondo
+// elegido del repo de shaders que llena cualquiera): todo pasa por acá antes
+// de entrar a un innerHTML, y los links solo pueden ser http(s).
+function hgEsc(s){
+  return String(s ?? '').replace(/[&<>"']/g,
+    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function hgUrl(u, extra){
+  const s = String(u ?? '');
+  return (/^https?:\/\//i.test(s) || (extra && extra.test(s))) ? s : '';
+}
 (function(){
   // THEME TOGGLE
   const themeBtn = document.getElementById('theme-toggle');
@@ -550,19 +561,26 @@ body.is-own #discord-sec{display:block;}
       if(!IS_OWN && !val) return; // viewing others: skip empty
       const card = document.createElement('div');
       card.className='social-card'+(val?' linked':'');
-      const href = val ? (def.base && !val.startsWith('http') ? def.base+val : val) : '#';
+      // El link sale solo si termina siendo http(s): un "javascript:…" guardado
+      // como sitio web no llega nunca al href ni al window.open.
+      let href = '#';
+      if(val){
+        const cand = /^https?:\/\//i.test(val) ? val
+          : (def.base ? def.base + val : (/^[a-z][a-z0-9+.-]*:/i.test(val) ? '' : 'https://' + val));
+        href = hgUrl(cand) || '#';
+      }
       card.innerHTML=`
         <div class="soc-platform">${def.label}</div>
-        <a class="soc-handle" href="${val?href:'#'}" target="_blank" rel="noopener"${!val?' style="pointer-events:none"':''}>${val||''}</a>
+        <a class="soc-handle" href="${hgEsc(href)}" target="_blank" rel="noopener"${!val?' style="pointer-events:none"':''}>${hgEsc(val)}</a>
         ${val?'<span class="soc-go">ABRIR →</span>':''}
         ${!val?`<button class="soc-quick" data-key="${def.key}" type="button">+ VINCULAR</button>`:''}
-        <input class="soc-edit-input" data-key="${def.key}" type="text" placeholder="${def.key==='website'?'https://tu-sitio.com':def.label.toLowerCase()}" value="${val}">`;
+        <input class="soc-edit-input" data-key="${def.key}" type="text" placeholder="${def.key==='website'?'https://tu-sitio.com':def.label.toLowerCase()}" value="${hgEsc(val)}">`;
       if(val){
         // toda la tarjeta es clickeable (salvo en modo edición o sobre el input)
         card.addEventListener('click', e=>{
           if(document.body.classList.contains('editing-socials')) return;
           if(e.target.closest('a') || e.target.closest('input')) return;
-          window.open(href,'_blank','noopener');
+          if(href !== '#') window.open(href,'_blank','noopener');
         });
       }
       const quick = card.querySelector('.soc-quick');
@@ -602,10 +620,11 @@ body.is-own #discord-sec{display:block;}
     });
     dropped.forEach(pd=>{
       const el=document.createElement('div'); el.className='patch dropped';
-      const shieldInner = pd.imageData
-        ? `<img src="${pd.imageData}" alt="${pd.name || 'parche'}">`
-        : patchInitials(pd.name);
-      el.innerHTML=`<div class="patch-shield">${shieldInner}</div><div class="patch-name">${pd.name||'Parche especial'}</div>${pd.skill?`<div class="patch-skill">${pd.skill}</div>`:''}`;
+      const img = hgUrl(pd.imageData, /^data:image\/(png|jpe?g|webp|gif);base64,/i);
+      const shieldInner = img
+        ? `<img src="${hgEsc(img)}" alt="${hgEsc(pd.name || 'parche')}">`
+        : hgEsc(patchInitials(pd.name));
+      el.innerHTML=`<div class="patch-shield">${shieldInner}</div><div class="patch-name">${hgEsc(pd.name||'Parche especial')}</div>${pd.skill?`<div class="patch-skill">${hgEsc(pd.skill)}</div>`:''}`;
       grid.appendChild(el);
     });
     if(IS_OWN) updatePatchesNotice(dropped);
@@ -642,10 +661,10 @@ body.is-own #discord-sec{display:block;}
           const row=document.createElement('div'); row.className='comment-row';
           row.innerHTML=`
             <div class="cmr-meta">
-              <span>${c.author||'Equipo HG'} — ${fmtDate(c.createdAt)}</span>
-              ${IS_ADMIN?`<button class="cmr-del" data-id="${id}">✕ eliminar</button>`:''}
+              <span>${hgEsc(c.author||'Equipo HG')} — ${hgEsc(fmtDate(c.createdAt))}</span>
+              ${IS_ADMIN?`<button class="cmr-del" data-id="${hgEsc(id)}">✕ eliminar</button>`:''}
             </div>
-            <div class="cmr-text">${c.text.replace(/\n/g,'<br>')}</div>`;
+            <div class="cmr-text">${hgEsc(c.text).replace(/\n/g,'<br>')}</div>`;
           list.appendChild(row);
         });
         list.querySelectorAll('.cmr-del').forEach(btn=>{
@@ -663,7 +682,7 @@ body.is-own #discord-sec{display:block;}
         ownList.innerHTML='';
         entries.forEach(([,c])=>{
           const row=document.createElement('div'); row.className='comment-row';
-          row.innerHTML=`<div class="cmr-meta">${c.author||'Equipo HG'} — ${fmtDate(c.createdAt)}</div><div class="cmr-text">${c.text.replace(/\n/g,'<br>')}</div>`;
+          row.innerHTML=`<div class="cmr-meta">${hgEsc(c.author||'Equipo HG')} — ${hgEsc(fmtDate(c.createdAt))}</div><div class="cmr-text">${hgEsc(c.text).replace(/\n/g,'<br>')}</div>`;
           ownList.appendChild(row);
         });
       }
@@ -969,9 +988,10 @@ body.is-own #discord-sec{display:block;}
       const isActive = PROFILE.bgShader && PROFILE.bgShader.id===id && (PROFILE.bgShader.type==='video')===(mode==='video');
       item.className = 'bg-item' + (isActive ? ' active' : '');
       if(mode==='video'){
-        item.innerHTML = `<video src="${entry.url}" muted loop autoplay playsinline></video><div class="bg-name">${entry.name||'sin nombre'}</div>`;
+        item.innerHTML = `<video src="${hgEsc(hgUrl(entry.url))}" muted loop autoplay playsinline></video><div class="bg-name">${hgEsc(entry.name||'sin nombre')}</div>`;
       } else {
-        item.innerHTML = `${entry.thumb ? `<img src="${entry.thumb}" alt="">` : '<div class="bg-thumb-ph">⌬</div>'}<div class="bg-name">${entry.name||'sin nombre'}</div>`;
+        const thumb = hgUrl(entry.thumb, /^data:image\/(png|jpe?g|webp|gif);base64,/i);
+        item.innerHTML = `${thumb ? `<img src="${hgEsc(thumb)}" alt="">` : '<div class="bg-thumb-ph">⌬</div>'}<div class="bg-name">${hgEsc(entry.name||'sin nombre')}</div>`;
       }
       item.addEventListener('click', async ()=>{
         if(mode==='video'){

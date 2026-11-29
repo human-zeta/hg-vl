@@ -375,6 +375,12 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 </div>
 
 <script>
+// Nombre y autor de los shaders del repo global los escribe cualquiera: se
+// escapan antes de entrar a un innerHTML.
+function hgEsc(s){
+  return String(s ?? '').replace(/[&<>"']/g,
+    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 (function(){
   const LS_KEY = 'hg_gemini_key';
   const apiKeyInput = document.getElementById('api-key');
@@ -925,8 +931,8 @@ El shader debe representar esta idea: "${idea}"`;
       if(item.thumb){const img=document.createElement('img');img.src=item.thumb;img.alt='';thumb.appendChild(img);}
       const info=document.createElement('div');info.className='r-info';
       const isNew=(Date.now()-item.ts)<86400000;
-      info.innerHTML=`<div class="r-name">${item.name}</div>
-        <div class="r-author">${item.author||'anon'} · ${item.date||''}</div>
+      info.innerHTML=`<div class="r-name">${hgEsc(item.name)}</div>
+        <div class="r-author">${hgEsc(item.author||'anon')} · ${hgEsc(item.date||'')}</div>
         ${isNew?'<div class="r-new">● NUEVO</div>':''}`;
       const actions=document.createElement('div');actions.className='r-actions';
       const load=document.createElement('button');

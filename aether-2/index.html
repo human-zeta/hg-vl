@@ -238,6 +238,13 @@
 <script type="module">
 import { Renderer } from 'https://esm.sh/interactive-shader-format';
 
+/* Los shaders de la comunidad los sube cualquiera: su nombre, su miniatura y
+   los nombres de sus INPUTS (vienen del encabezado ISF del código) se escapan
+   antes de entrar a un innerHTML. La miniatura solo puede ser una imagen. */
+const hgEsc = s => String(s ?? '').replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hgThumb = u => /^data:image\/(png|jpe?g|webp|gif);base64,|^https:\/\//i.test(String(u ?? '')) ? String(u) : '';
+
 /* ---------- shaders ISF de ejemplo ---------- */
 const SAMPLES = {
 'Plasma':`/*{
@@ -374,33 +381,33 @@ function buildControls(){
     const wrap=document.createElement('div'); wrap.className='ctrl';
     if(i.TYPE==='long' && Array.isArray(i.VALUES)){
       const labels=i.LABELS||i.VALUES;
-      const opts=i.VALUES.map((vv,idx)=>`<option value="${vv}" ${vv===i.DEFAULT?'selected':''}>${labels[idx]}</option>`).join('');
-      wrap.innerHTML=`<label><span>${i.NAME} <span class="ttype">long</span></span></label><select>${opts}</select>`;
+      const opts=i.VALUES.map((vv,idx)=>`<option value="${hgEsc(vv)}" ${vv===i.DEFAULT?'selected':''}>${hgEsc(labels[idx])}</option>`).join('');
+      wrap.innerHTML=`<label><span>${hgEsc(i.NAME)} <span class="ttype">long</span></span></label><select>${opts}</select>`;
       wrap.querySelector('select').addEventListener('change',e=>setUniform(i, +e.target.value));
     } else if(i.TYPE==='float'||i.TYPE==='long'){
       const min=i.MIN??0, max=i.MAX??1, def=i.DEFAULT??min;
-      wrap.innerHTML=`<label><span>${i.NAME} <span class="ttype">${i.TYPE}</span></span><b data-v>${(+def).toFixed(2)}</b></label>
-        <input type="range" min="${min}" max="${max}" step="${(max-min)/200}" value="${def}">`;
+      wrap.innerHTML=`<label><span>${hgEsc(i.NAME)} <span class="ttype">${hgEsc(i.TYPE)}</span></span><b data-v>${(+def).toFixed(2)}</b></label>
+        <input type="range" min="${+min}" max="${+max}" step="${(max-min)/200}" value="${+def}">`;
       const r=wrap.querySelector('input'), v=wrap.querySelector('[data-v]');
       r.addEventListener('input',()=>{ v.textContent=(+r.value).toFixed(2); setUniform(i, +r.value); });
     } else if(i.TYPE==='bool'){
-      wrap.innerHTML=`<label><span>${i.NAME} <span class="ttype">bool</span></span></label>
+      wrap.innerHTML=`<label><span>${hgEsc(i.NAME)} <span class="ttype">bool</span></span></label>
         <input type="checkbox" ${i.DEFAULT?'checked':''}>`;
       wrap.querySelector('input').addEventListener('change',e=>setUniform(i, e.target.checked));
     } else if(i.TYPE==='color'){
       const d=i.DEFAULT||[1,1,1,1]; const hex='#'+d.slice(0,3).map(x=>('0'+Math.round(x*255).toString(16)).slice(-2)).join('');
-      wrap.innerHTML=`<label><span>${i.NAME} <span class="ttype">color</span></span></label><input type="color" value="${hex}">`;
+      wrap.innerHTML=`<label><span>${hgEsc(i.NAME)} <span class="ttype">color</span></span></label><input type="color" value="${hex}">`;
       wrap.querySelector('input').addEventListener('input',e=>{ const h=e.target.value;
         setUniform(i,[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255,1]); });
     } else if(i.TYPE==='point2D'){
       const d=Array.isArray(i.DEFAULT)?i.DEFAULT:[0.5,0.5]; const cur=[+d[0],+d[1]];
-      wrap.innerHTML=`<label><span>${i.NAME} <span class="ttype">point2D</span></span><b data-v>${cur[0].toFixed(2)}, ${cur[1].toFixed(2)}</b></label>
+      wrap.innerHTML=`<label><span>${hgEsc(i.NAME)} <span class="ttype">point2D</span></span><b data-v>${cur[0].toFixed(2)}, ${cur[1].toFixed(2)}</b></label>
         <input type="range" data-ax="0" min="0" max="1" step="0.005" value="${cur[0]}">
         <input type="range" data-ax="1" min="0" max="1" step="0.005" value="${cur[1]}">`;
       const v=wrap.querySelector('[data-v]');
       wrap.querySelectorAll('input').forEach(s=>s.addEventListener('input',()=>{ cur[+s.dataset.ax]=+s.value; v.textContent=cur[0].toFixed(2)+', '+cur[1].toFixed(2); setUniform(i,[cur[0],cur[1]]); }));
     } else {
-      wrap.innerHTML=`<label><span>${i.NAME} <span class="ttype">${i.TYPE}</span></span></label>
+      wrap.innerHTML=`<label><span>${hgEsc(i.NAME)} <span class="ttype">${hgEsc(i.TYPE)}</span></span></label>
         <div class="empty">tipo no soportado en el PoC</div>`;
     }
     ctrlEl.appendChild(wrap);
@@ -694,8 +701,9 @@ async function loadCommunity(){
   gwrap.innerHTML='';
   for(const [key,s] of items){ if(!s||!s.code) continue;
     const d=document.createElement('div'); d.className='gcell';
-    d.innerHTML=(s.thumb?'<img src="'+s.thumb+'">':'<span class="spin">'+(s.name||'shader').slice(0,30)+'</span>')+
-      '<div class="lab"><span>'+((s.name||'shader').slice(0,22))+'</span><span>FORK →</span></div>';
+    const th=hgThumb(s.thumb);
+    d.innerHTML=(th?'<img src="'+hgEsc(th)+'">':'<span class="spin">'+hgEsc(String(s.name||'shader').slice(0,30))+'</span>')+
+      '<div class="lab"><span>'+hgEsc(String(s.name||'shader').slice(0,22))+'</span><span>FORK →</span></div>';
     d.onclick=()=>{ const err=load(s.code); document.getElementById('editor').classList.add('open');
       gridEl.classList.add('hidden'); if(!err){ logEl.classList.remove('hidden'); logEl.innerHTML='<div class="ttl">FORK</div>'; logStep('Cargaste "'+(s.name||'shader').slice(0,30)+'" de '+(s.author||'?')+'. Editá o dale ↻ EVOLVE.','ok'); } };
     gwrap.appendChild(d);
