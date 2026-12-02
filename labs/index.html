@@ -1,316 +1,208 @@
-<!doctype html><html lang="es"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LABS — el taller de Human Glitche</title>
-<meta name="description" content="El taller de Human Glitche: todas las herramientas de creación (shaders, video, audio, imagen, tipografía, color, streaming, negocio). Corren en tu navegador, gratis y privadas.">
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LABS — el compendio de Human Glitche</title>
+<meta name="description" content="El compendio de Human Glitche: todas las herramientas de creación (shaders, video, audio, imagen, tipografía, color, streaming, negocio). Corren en tu navegador, gratis, privadas, sin subir nada a ningún lado.">
+<link rel="canonical" href="https://www.hg-vl.com/labs/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.hg-vl.com/labs/">
+<meta property="og:title" content="LABS — el compendio de Human Glitche">
+<meta property="og:description" content="Todas las herramientas que Human Glitche crea para crear. Corren en tu navegador: gratis, privadas, sin subir nada.">
+<meta property="og:image" content="https://www.hg-vl.com/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!--
+  LABS, EL COMPENDIO (versión 2, 2026-12).
+
+  El catálogo entero, agrupado por categoría, con la descripción de cada
+  herramienta. Las barras son las mismas de la portada y acá filtran: un clic
+  deja una sola categoría. El buscador busca en nombre, etiqueta y descripción.
+
+  LAS APPS NO ESTÁN EN ESTE ARCHIVO: viven en /labs/apps.js, que es la única
+  fuente (también la lee la portada). Sumar una app es una línea allá.
+
+  Enlaces que se pueden compartir:  /labs/#audio  abre una categoría
+                                    /labs/?q=gif  abre una búsqueda
+-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hg/base.css">
 <style>
-  :root{ --acid:#b8ff00; --glitch:#ff2d55; --cyan:#3ad0ff; --ink:#f0ede6; --line:rgba(240,237,230,.12); --bg:#050505; }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:'Space Mono',monospace;}
-  /* SHADER BG (como el home) */
-  #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity 2.2s ease;pointer-events:none;}
-  #bg.on{opacity:.62;}
-  .scrim{position:fixed;inset:0;z-index:1;pointer-events:none;
-    background:radial-gradient(120% 90% at 50% 0%,rgba(5,5,5,.35) 0%,rgba(5,5,5,.72) 55%,rgba(5,5,5,.92) 100%);}
-  .scrim::after{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");opacity:.5;}
-  .wrap{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:26px 22px 70px;}
-  header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;gap:12px;}
-  .brandbox .brand{font-family:'Bebas Neue',sans-serif;font-size:58px;letter-spacing:.03em;line-height:.82;text-shadow:0 2px 30px rgba(0,0,0,.6);}
-  .brandbox .brand b{color:var(--acid);font-weight:400;}
-  .brandbox .sub{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(240,237,230,.55);margin-top:7px;}
-  .brandbox .sub b{color:var(--acid);font-weight:400;}
-  .navlinks{display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding-top:8px;}
-  .navlinks a{font-size:10px;letter-spacing:.2em;color:rgba(240,237,230,.5);text-decoration:none;} .navlinks a:hover{color:var(--acid);}
-  .navlinks a.vl:hover{color:var(--cyan);}
-  /* HERO */
-  .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:22px;}
-  .intro{font-size:12px;color:rgba(240,237,230,.7);line-height:1.8;max-width:60ch;}
-  .intro b{color:var(--acid);font-weight:400;}
-  .searchwrap{display:flex;flex-direction:column;gap:8px;min-width:250px;flex:1;max-width:340px;}
-  .searchbox{display:flex;align-items:center;gap:9px;background:rgba(10,10,10,.72);border:1px solid var(--line);border-radius:8px;padding:11px 13px;backdrop-filter:blur(6px);transition:.15s;}
-  .searchbox:focus-within{border-color:var(--acid);}
-  .searchbox svg{flex:0 0 auto;opacity:.5;}
-  .searchbox input{flex:1;background:none;border:none;color:var(--ink);font:inherit;font-size:13px;outline:none;}
-  .searchbox input::placeholder{color:rgba(240,237,230,.35);}
-  .searchbox kbd{font-size:9px;letter-spacing:.1em;color:rgba(240,237,230,.4);border:1px solid var(--line);border-radius:4px;padding:2px 6px;}
-  .stats{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(240,237,230,.45);text-align:right;}
-  .stats b{color:var(--acid);font-weight:400;}
-  /* LAUNCHER */
-  .launcher{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start;}
-  .rail{position:sticky;top:16px;display:flex;flex-direction:column;gap:3px;max-height:calc(100vh - 32px);overflow-y:auto;padding-right:4px;}
-  .rail::-webkit-scrollbar{width:3px;} .rail::-webkit-scrollbar-thumb{background:rgba(184,255,0,.2);border-radius:2px;}
-  .catbtn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:rgba(10,10,10,.5);border:1px solid transparent;border-left:2px solid transparent;border-radius:7px;padding:10px 12px;cursor:pointer;color:rgba(240,237,230,.7);font:inherit;transition:.14s;backdrop-filter:blur(4px);}
-  .catbtn:hover{background:rgba(184,255,0,.06);color:var(--ink);}
-  .catbtn.on{background:rgba(184,255,0,.1);border-color:rgba(184,255,0,.3);border-left-color:var(--acid);color:var(--ink);}
-  .catbtn .cico{font-size:15px;width:20px;text-align:center;flex:0 0 auto;}
-  .catbtn .cname{flex:1;font-size:11.5px;letter-spacing:.03em;line-height:1.2;}
-  .catbtn .cname small{display:block;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(240,237,230,.4);margin-top:2px;}
-  .catbtn.on .cname small{color:rgba(184,255,0,.6);}
-  .catbtn .ccount{font-size:10px;color:rgba(240,237,230,.4);font-weight:700;flex:0 0 auto;}
-  .catbtn.on .ccount{color:var(--acid);}
-  .catbtn.feat .cico{color:var(--acid);}
-  /* APPS */
-  .apps{min-height:60vh;}
-  .apptitle{display:flex;align-items:baseline;gap:12px;margin:2px 0 15px;padding-bottom:11px;border-bottom:1px solid var(--line);}
-  .apptitle h2{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.03em;color:var(--acid);line-height:.9;}
-  .apptitle .at-sub{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(240,237,230,.45);}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:13px;}
-  .card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:9px;padding:18px 17px;text-decoration:none;color:var(--ink);background:rgba(10,11,9,.62);backdrop-filter:blur(7px);transition:.18s;min-height:150px;animation:pop .28s ease both;}
-  .card:hover{border-color:var(--acid);background:rgba(184,255,0,.07);transform:translateY(-3px);box-shadow:0 10px 34px rgba(0,0,0,.4);}
-  @keyframes pop{from{opacity:0;transform:translateY(9px);}to{opacity:1;transform:none;}}
-  .card .ico{font-size:21px;margin-bottom:10px;}
-  .card h3{font-family:'Bebas Neue',sans-serif;font-size:25px;letter-spacing:.03em;color:var(--acid);line-height:.9;}
-  .card .tag{font-size:8.5px;letter-spacing:.15em;text-transform:uppercase;color:rgba(240,237,230,.45);margin:5px 0 10px;}
-  .card p{font-size:10.5px;color:rgba(240,237,230,.62);line-height:1.65;
-    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
-  .card .go{margin-top:auto;padding-top:11px;font-size:10px;letter-spacing:.2em;color:var(--acid);}
-  .card .catpill{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:rgba(240,237,230,.4);margin-bottom:8px;}
-  .empty{padding:50px 10px;text-align:center;color:rgba(240,237,230,.4);font-size:12px;letter-spacing:.05em;}
-  .foot{position:relative;z-index:2;font-size:10px;color:rgba(240,237,230,.4);letter-spacing:.1em;margin-top:40px;text-align:center;line-height:1.9;}
-  .foot a{color:rgba(240,237,230,.55);text-decoration:none;} .foot a:hover{color:var(--acid);}
-  @media(max-width:820px){
-    .launcher{grid-template-columns:1fr;}
-    .rail{position:static;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;max-height:none;padding-bottom:6px;gap:6px;}
-    .rail::-webkit-scrollbar{height:3px;}
-    .catbtn{flex:0 0 auto;width:auto;white-space:nowrap;border-left:none;border-bottom:2px solid transparent;}
-    .catbtn.on{border-left-color:transparent;border-bottom-color:var(--acid);}
-    .catbtn .cname small,.catbtn .ccount{display:none;}
-    .brandbox .brand{font-size:46px;}
-  }
+.cab{padding-top:44px;padding-bottom:34px;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,400px);gap:24px 56px;align-items:end}
+.cab h1{font-size:clamp(72px,13vw,200px);line-height:.8}
+.cab .intro{margin:22px 0 0;font-size:clamp(17px,1.4vw,20px);line-height:1.5;max-width:58ch;color:var(--gris)}
+.buscar{display:flex;flex-direction:column;gap:8px}
+.buscar label{font-weight:500}
+.buscar input{width:100%;background:var(--negro);color:var(--blanco);border:3px solid var(--blanco);border-radius:0;font:500 17px/1.2 var(--f);padding:12px 14px}
+.buscar input::placeholder{color:var(--gris);opacity:.75}
 
-  /* a11y — foco visible al navegar con teclado + respeto a reduced-motion */
-  :focus-visible{outline:2px solid var(--acid,#b8ff00);outline-offset:2px;}
-  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}}
-</style><script defer src="/analitica/hg.js"></script>
-</head><body>
-<canvas id="bg"></canvas>
-<div class="scrim"></div>
-<div class="wrap">
-  <header>
-    <div class="brandbox">
-      <div class="brand"><b>LABS</b></div>
-      <div class="sub">el taller de <b>Human Glitche</b></div>
-    </div>
-    <div class="navlinks">
-      <a href="/home.html">← HUMAN GLITCHE</a>
-      <a href="/servicios-selector/">SERVICIOS →</a>
-      <a class="vl" href="/servicios.html">VISUAL LAB · el estudio →</a>
-    </div>
-  </header>
+.estado{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:0 auto;padding-top:22px;padding-bottom:6px;color:var(--gris);min-height:3.2em}
+.estado b{color:var(--blanco);font-weight:700}
+.estado .estrella{color:var(--acido)}
+.quitar{appearance:none;background:none;border:0;border-radius:0;color:var(--blanco);font:500 16px var(--f);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:4px 0}
+.quitar[hidden]{display:none}
 
-  <div class="hero">
-    <p class="intro">Todas las herramientas que <b>Human Glitche</b> crea para crear — shaders, video, audio, imagen, tipografía, color, streaming y negocio. Todo corre <b>en tu navegador</b>: gratis, privado, sin subir nada a ningún lado.</p>
-    <div class="searchwrap">
-      <div class="searchbox">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="text" id="search" placeholder="Buscar herramienta…" autocomplete="off">
-        <kbd>/</kbd>
-      </div>
-      <div class="stats"><b id="nApps">0</b> herramientas · <b id="nCats">0</b> categorías</div>
+/* Un grupo por categoría. El color de la barra vuelve acá: en el título y al pasar por cada herramienta. */
+.grupo{padding-top:54px}
+.grupo[hidden]{display:none}
+.grupo h2{margin:0 0 16px;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;font:900 clamp(34px,4.2vw,64px)/.9 var(--f-cartel);text-transform:uppercase}
+.grupo h2 i{flex:none;align-self:stretch;width:.34em;background:var(--c)}
+.grupo h2 small{font:400 17px/1.3 var(--f);text-transform:none;color:var(--gris)}
+.apps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));column-gap:36px}
+.apps li{border-top:1px solid var(--linea)}
+.apps li[hidden]{display:none}
+.apps a{display:block;height:100%;padding:16px 14px 20px 16px;border-left:6px solid var(--c);text-decoration:none}
+.apps b{display:block;font:800 clamp(26px,2.2vw,32px)/1 var(--f-cartel);text-transform:uppercase;letter-spacing:.01em}
+.apps .dest b::before{content:"✦";color:var(--acido);font-family:var(--f);font-size:.5em;margin-right:.5em;vertical-align:.3em}
+.apps em{display:block;font-style:normal;font-size:14.5px;color:var(--gris);margin-top:5px}
+.apps span.d{display:block;font-size:15.5px;line-height:1.5;color:var(--gris);margin-top:9px;max-width:60ch}
+.apps a:hover,.apps a:focus-visible{background:var(--c);color:var(--t);outline:none}
+.apps a:hover em,.apps a:hover span.d,.apps a:focus-visible em,.apps a:focus-visible span.d,
+.apps a:hover b::before,.apps a:focus-visible b::before{color:var(--t)}
+.vacio{padding:40px 0 10px;font-size:clamp(18px,1.5vw,22px);max-width:56ch;color:var(--gris)}
+.vacio[hidden]{display:none}
+.hg-pie{margin-top:120px}
+
+@media (prefers-reduced-motion:no-preference){
+  .hg-barra{animation:engancha .4s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i)*26ms)}
+  @keyframes engancha{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+}
+@media (max-width:900px){ .cab{grid-template-columns:1fr} }
+@media (max-width:760px){
+  .cab{padding-top:26px}
+  .grupo{padding-top:42px}
+  /* En el teléfono la descripción va a tres renglones: con 71 herramientas, entera hacía una página de veinte pantallas. */
+  .apps span.d{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .hg-pie{margin-top:84px}
+}
+</style>
+<script defer src="/analitica/hg.js"></script>
+</head>
+<body>
+<a class="hg-salto" href="#catalogo">Ir a las herramientas</a>
+
+<header class="hg-tira">
+  <a class="hg-marca" href="/">Human Glitche</a>
+  <nav aria-label="Principal">
+    <a href="/labs/" aria-current="page">Labs</a>
+    <a href="/es/blog/">Blog</a>
+    <a href="https://zeta.hg-vl.com/">Zeta</a>
+  </nav>
+</header>
+
+<main>
+  <div class="hg-ancho cab">
+    <div>
+      <h1 class="hg-titulo">Labs</h1>
+      <p class="intro">Todas las herramientas que Human Glitche crea para crear: shaders, video, audio, imagen, tipografía, color, streaming y negocio. Todo corre en tu navegador: gratis, privado, sin subir nada a ningún lado.</p>
+    </div>
+    <div class="buscar">
+      <label for="q">Buscar una herramienta</label>
+      <input id="q" type="search" placeholder="gif, rider, shader, factura…" autocomplete="off">
     </div>
   </div>
 
-  <div class="launcher">
-    <aside class="rail" id="rail"></aside>
-    <main class="apps">
-      <div class="apptitle"><h2 id="curTitle">—</h2><span class="at-sub" id="curSub"></span></div>
-      <div class="grid" id="grid"></div>
-    </main>
-  </div>
-</div>
-<div class="foot">HUMAN GLITCHE · el taller · todas las herramientas corren client-side<br><a href="/home.html">← volver a HG</a> &nbsp;·&nbsp; <a href="/servicios.html">Visual Lab · el estudio →</a></div>
+  <div class="hg-barras bajas" id="barras" role="group" aria-label="Filtrar por categoría"></div>
 
+  <p class="hg-ancho estado" aria-live="polite"><span id="estado"></span><button class="quitar" id="quitar" type="button" hidden>Quitar el filtro</button></p>
+
+  <div class="hg-ancho" id="catalogo"></div>
+  <p class="hg-ancho vacio" id="vacio" hidden></p>
+  <noscript><p class="hg-ancho vacio">El compendio necesita JavaScript para mostrarse.</p></noscript>
+</main>
+
+<footer class="hg-pie">
+  <div>
+    <p><strong>Human Glitche</strong></p>
+    <p>La Plata, Argentina</p>
+    <p>34°55′S 57°57′O</p>
+  </div>
+  <div>
+    <p><strong>Contacto</strong></p>
+    <p><a href="mailto:hola@hg-vl.com">hola@hg-vl.com</a></p>
+    <p><a href="https://www.instagram.com/human.zeta/">Instagram</a></p>
+  </div>
+  <div>
+    <p><strong>Comunidad</strong></p>
+    <p><a href="https://discord.gg/CgmxdSecHY">Discord</a></p>
+    <p><a href="https://www.youtube.com/@Human.Glitche">YouTube</a></p>
+    <p><a href="https://github.com/human-zeta">GitHub</a></p>
+  </div>
+  <div>
+    <p><strong>Legales</strong></p>
+    <p><a href="/privacidad.html">Privacidad</a></p>
+    <p><a href="/terminos.html">Términos</a></p>
+  </div>
+</footer>
+
+<script src="/labs/apps.js"></script>
+<script src="/hg/compendio.js"></script>
 <script>
-/* ================= DATA ================= */
-const CATS=[
-  {id:'destacados',ico:'◆',name:'Destacados',sub:'los más usados',feat:true},
-  {id:'shaders',ico:'⚡',name:'Shaders',sub:'generativos'},
-  {id:'video',ico:'🎞️',name:'Video',sub:'edición y fx'},
-  {id:'imagen',ico:'◐',name:'Imagen',sub:'vector'},
-  {id:'audio',ico:'◴',name:'Audio',sub:'ritmo · separación'},
-  {id:'color',ico:'◩',name:'Color',sub:'grading'},
-  {id:'tipografia',ico:'Aa',name:'Tipografía',sub:'lettering'},
-  {id:'control',ico:'◉',name:'Show / control',sub:'señal y sync'},
-  {id:'streaming',ico:'📡',name:'Streaming',sub:'OBS · en vivo'},
-  {id:'packaging',ico:'📦',name:'Packaging',sub:'troquel'},
-  {id:'negocio',ico:'⌖',name:'Negocio',sub:'ventas · fiscal'},
-  {id:'produccion',ico:'🎬',name:'Producción AV',sub:'brief → entrega'},
-  {id:'vivo',ico:'🎛️',name:'Show en vivo',sub:'rider → cobro'},
-  {id:'marca',ico:'🎨',name:'Marca / Creador',sub:'identidad · contenido'},
-];
-const APPS=[
-  {cat:'shaders',ico:'⚡',name:'THE FORGE',href:'/forge/',tag:'shaders · procedural',feat:1,desc:`Generador de shaders con 46 familias (kaleido, fractal, raymarch, orbit trap, phasor…) y 15 efectos. Semillas reproducibles y compartibles por link, presets, historial, audio-reactivo por micrófono, export PNG en alta, grabación WebM y .fs de ISF para VDMX/Resolume con dropdown de familias.`},
-  {cat:'shaders',ico:'✦',name:'AETHER 2.0',href:'/aether-2/',tag:'shaders · IA',feat:1,desc:`El forge con IA: describís un shader y un modelo (Gemini/Claude/Grok) lo genera, compila y se autocorrige hasta renderear. Más laboratorio de controles.`},
-  {cat:'shaders',ico:'≈',name:'LAB DE SHADERS',href:'/labs/shaders-lab/',tag:'shaders · 5 piezas épicas',feat:1,desc:`Cinco técnicas de estado del arte, cada una explicada y tocable: CATEDRAL (raymarching SDF), PRISMA (dispersión espectral), RESACA (reacción-difusión Gray-Scott), MAREA (fluido Navier-Stokes real — el mismo que respira de fondo en el home) y CARDUMEN (boids GPU). Movés el puntero y la física responde.`},
-  {cat:'shaders',ico:'⇄',name:'PUENTE ISF',href:'/isf/',tag:'shaders · vdmx/resolume',feat:1,desc:`Pegá un shader de Shadertoy (o GLSL suelto) y salí con un .fs de ISF listo para VDMX, Resolume o Millumin: traduce los uniforms, arma el encabezado JSON, detecta tus controles y te los deja como sliders. El preview es un mini host ISF: si compila acá, compila allá.`},
-  {cat:'video',ico:'🎞️',name:'VIDEO → GIF',href:'/gif/',tag:'video · conversión',desc:`Convertí clips a GIF, WebP animado, MP4 o WebM. Recortás, elegís fps y ancho, y descargás. Decodifica con WebCodecs cuando el navegador puede; si no, cae al seek. 100% local.`},
-  {cat:'video',ico:'∞',name:'LOOP',href:'/loop/',tag:'video · seamless',desc:`Loops sin salto de clips cortos: boomerang (ida y vuelta) o crossfade. Salida GIF, WebP, MP4 o WebM, con el encode pesado en un Worker.`},
-  {cat:'video',ico:'▦',name:'FRAMES',href:'/frames/',tag:'video · fotogramas',desc:`Extraé fotogramas frame a frame (WebCodecs) o repartidos. Detectá cambios de escena y bajá un ZIP, o un contact sheet.`},
-  {cat:'video',ico:'▓',name:'GLITCHDOWN',href:'/glitchdown/',tag:'video · fx/premiere',feat:1,desc:`Creador de efectos de video: trails/eco, estrobo, glitch/datamosh, shake y VHS — en vivo sobre tu clip. IA híbrida. Exportás el overlay .webm listo para la timeline + la receta de efectos nativos para Premiere.`},
-  {cat:'video',ico:'⛶',name:'MAPEO',href:'/mapeo/',tag:'video mapping · warp',desc:`Mapeá video/imagen sobre superficies: slices con warp de perspectiva (quad) o grilla deformable (mesh), grilla de calibración y pantalla completa lista para capturar como fuente en Resolume/VDMX/OBS. Guardá y cargá tu proyecto en JSON.`},
-  {cat:'video',ico:'≋',name:'RELIEVE',href:'/relieve/',tag:'video mapping · profundidad IA',feat:1,desc:`Mapping por profundidad: subí una foto del escenario sacada desde el proyector, la IA (en tu navegador) recorta el sujeto y genera el mapa de profundidad, y los shaders proyectan contornos, barridos y luces que siguen el relieve real. Pincel para retocar la máscara, import de depth LiDAR (Record3D/Polycam) con recorte de alfa por distancia, y modo EN VIVO: el iPhone streamea RGB+LiDAR por WiFi (Record3D/WebRTC) y los efectos corren sobre el stream con alfa por distancia en GPU. Export PNG alfa + depth, fullscreen para el proyector.`},
-  {cat:'imagen',ico:'⤢',name:'RESIZE',href:'/resize/',tag:'imagen · recorte',desc:`Recortá a relación (1:1, 9:16, 16:9…) y redimensioná imágenes. Export PNG/JPG/WebP.`},
-  {cat:'imagen',ico:'◐',name:'PALETA',href:'/paleta/',tag:'imagen · color',desc:`Sacá la paleta de color dominante de una imagen. Swatches con hex, copiás CSS o array.`},
-  {cat:'imagen',ico:'⬣',name:'EXTRUDE',href:'/extrude/',tag:'vector · 3d/obj',desc:`Convertí un logo SVG en 3D: extrusión con profundidad, tapas (plana, bisel, redonda) y placa trasera, deformaciones de malla (twist, taper, bend, inflar, ruido/glitch) y estilo (metal, entorno). Export OBJ, STL, GLB o render PNG. 100% local.`},
-  {cat:'audio',ico:'⟐',name:'MARCADORES',href:'/marcadores/',tag:'audio · bpm/drops',desc:`Dropeás un tema o show: detecta BPM, drops, breaks y acentos. Exportás los marcadores (CSV) por grupo o juntos, para Premiere o cualquier editor.`},
-  {cat:'audio',ico:'⏱',name:'COMPÁS',href:'/compas/',tag:'audio · loop frame-accurate',desc:`Calculá la duración exacta de un loop a partir de BPM, fps y compases. Te dice si hay drift y te sugiere el BPM ideal para que el loop cierre sin salto.`},
-  {cat:'audio',ico:'◴',name:'PULSO',href:'/pulso/',tag:'audio reactivo · shader',desc:`Conectá un audio o el micrófono a un shader ISF en vivo: mapeá graves/medios/agudos y pulso a los parámetros del shader y reaccioná en tiempo real.`},
-  {cat:'audio',ico:'◫',name:'STEMS',href:'/stems/',tag:'audio · separación ML',feat:1,desc:`Separá un tema en voz, batería, bajo y resto con IA (Demucs), 100% en tu navegador. Escuchá cada stem solo/muteado y descargalos en WAV.`},
-  {cat:'audio',ico:'▮',name:'CLICK',href:'/click/',tag:'metrónomo · mapa de tempo',desc:`Metrónomo que entiende la estructura del tema: armás el mapa (intro, verso, drop…) con el BPM y el compás de cada parte y te llevás el click track en WAV para la DAW más los marcadores en CSV con timecode para Premiere o Resolve. Tap tempo, subdivisiones y cuenta de entrada.`},
-  {cat:'audio',ico:'◎',name:'AUDIOGRAMA',href:'/audiograma/',tag:'audio · video vertical',feat:1,desc:`Tu tema convertido en video: onda animada con el espectro real, arte de tapa y título. Elegís el fragmento (15s, 30s, 1 min o completo), el formato (9:16, 4:5, 1:1, 16:9) y uno de 5 estilos de onda. Graba con el audio adentro, en mp4 o webm según tu navegador. Análisis y grabación 100% locales.`},
-  {cat:'color',ico:'◩',name:'LUT MAKER',href:'/lut/',tag:'color · grading · .cube',desc:`Diseñá un look con sliders (temperatura, contraste, split-tone…) o capturá cualquier filtro externo con Hald CLUT. Exportás .cube para Resolve, Premiere, VDMX o Resolume.`},
-  {cat:'color',ico:'◨',name:'GRADIENTES',href:'/gradientes/',tag:'degradé · css/svg/png',desc:`Generá degradés linear, radial, conic y mesh (mezcla de varios puntos de color que arrastrás). Editás stops, ángulo y posición, GENERAR re-rollea combinaciones armónicas (análoga, complementaria, triádica), y exportás CSS, SVG y PNG en el tamaño que quieras.`},
-  {cat:'color',ico:'◑',name:'CONTRASTE',href:'/contraste/',tag:'color · accesibilidad · wcag',desc:`Que tus colores se lean: razón de contraste contra WCAG AA/AAA, arreglo de un clic con el tono más cercano que sí pasa, grilla de todos los pares de la paleta y simulador de daltonismo (protanopía, deuteranopía, tritanopía, acromatopsia) sobre los colores y sobre tus propias capturas.`},
-  {cat:'tipografia',ico:'Aa',name:'TIPOS',href:'/tipos/',tag:'tipografía · pares · export web',desc:`Combinaciones tipográficas infinitas: GENERAR re-rollea pares (título + cuerpo) con reglas de contraste, fijás el que te gusta con candado y ajustás escala/interlineado/tracking. Banco grande (todo Google Fonts) con filtro gratis/pagas. Export directo a tu web.`},
-  {cat:'tipografia',ico:'Ⓐ',name:'LETRAS',href:'/letras/',tag:'lettering · graffiti · logos',feat:1,desc:`Hacé logos de palabra con muchos estilos: brutalista, display, caligrafía de pluma, graffiti + efectos — contornos múltiples, profundidad 3D, cromo, degradé, glow neón, curva/arco, inclinación y textura spray. GENERAR re-rollea estilos infinitos. Export PNG transparente en alta (2×/4×).`},
-  {cat:'tipografia',ico:'🔠',name:'KINETIC TYPE',href:'/kinetic/',tag:'texto animado · .webm alpha',desc:`Animaciones de texto para videos y streams: typewriter, scramble/decode, glitch reveal, pop, wave y neón. Elegís fuente, color y ritmo, y exportás un .webm con canal alpha real (para OBS, Premiere o After Effects) o un PNG del texto final. La grabación pasa en tu máquina.`},
-  {cat:'marca',ico:'▣',name:'AFICHE',href:'/afiche/',tag:'flyer · show · print',feat:1,desc:`El flyer de la fecha sin abrir un editor: line-up, día, lugar, entrada y QR de entradas, en 5 composiciones (brutal, centro, franjas, diagonal, festival) y 5 formatos (story, post, cuadrado, A4, A5). Fondo generativo o tu foto en duotono. GENERAR re-rollea. PNG 1× y 2× para imprenta.`},
-  {cat:'control',ico:'◉',name:'CONTROL',href:'/control/',tag:'midi · osc',desc:`Control surface web (faders, knobs, pads, XY) que dispara MIDI a VDMX/Resolume/Ableton vía puerto virtual — sin controladora. Configurable y guardable. OSC por WebSocket.`},
-  {cat:'control',ico:'✺',name:'TRACK',href:'/track/',tag:'cuerpo · shader · midi',desc:`El cuerpo frente a la cámara maneja el show: pose, manos y cara con MediaPipe en el navegador, esqueleto en vivo y un mapeo (suavizado, rango, invertir) hacia shaders ISF, MIDI y OSC. Salida limpia para proyectar. Nada se sube.`},
-  {cat:'control',ico:'▤',name:'SMPTE',href:'/smpte/',tag:'timecode · LTC · sync',desc:`Generador y checker de timecode LTC: creá un tono de test (24/25/30/29.97df) y descargalo en WAV, o escuchá tu instalación real por mic/línea para verificar lock, fps y errores. Incluye guía de cómo armar el circuito de audio de un show.`},
-  {cat:'control',ico:'📺',name:'TEST PATTERNS',href:'/test-patterns/',tag:'calibración · pantalla · venue',desc:`Cartas de ajuste para calibrar proyectores y pantallas: barras SMPTE, convergencia, foco, geometría/overscan, escala de grises, PLUGE y campos sólidos para píxeles muertos. Mandás a pantalla completa sobre la salida real con detección de resolución/refresh, ciclás R/G/B/W/K y exportás PNG.`},
-  {cat:'streaming',ico:'📡',name:'OVERLAY',href:'/overlay/',tag:'obs · hud · browser source',feat:1,desc:`Overlays estilo HUD / telemetría científica: corner brackets, reticle, radar, waveform, telemetría en vivo, tracking boxes y scanlines. Presets, módulos toggleables, GENERAR re-rollea, reloj en vivo y modo escena. Export HTML transparente para Browser Source en OBS + PNG.`},
-  {cat:'streaming',ico:'▬',name:'LOWER THIRD',href:'/lower-third/',tag:'obs · chyron · placa animada',desc:`Placas / chyrons animados: nombre + rol con entrada animada, estilos barra, brackets, glitch, minimal o ticker que scrollea. Mensajes rotativos que pasan solos en loop, indicador LIVE y posición configurable. Export HTML transparente para Browser Source + PNG.`},
-  {cat:'streaming',ico:'🎬',name:'SCENE PACK',href:'/scene-pack/',tag:'obs · escenas · brb/starting',desc:`El set completo de pantallas de escena en un color: Starting Soon, Ya vuelvo (BRB), Cerrando y Dificultades técnicas — con fondo animado, countdown "empezamos en…", HUD y barra de redes. Un solo HTML que sirve las 4 por ?scene= para 4 Browser Sources + PNG.`},
-  {cat:'streaming',ico:'🔔',name:'ALERTAS',href:'/alertas/',tag:'obs · sub/follow/donación',desc:`Alertas de seguidor, suscripción, donación, raid y bits con animación, confeti y sonido propio (WebAudio, sin archivos). Estilos card/barra/glitch a tu marca. Export HTML que se dispara al cargar y acepta nombre/monto por URL — lo re-disparás desde un Stream Deck — + PNG.`},
-  {cat:'streaming',ico:'🌀',name:'STINGERS',href:'/stingers/',tag:'obs · transición · .webm alpha',desc:`Transiciones de escena (stingers): barrido de bloques, cortina, iris, swipe y glitch con tu logo/texto. Se graban como .webm con canal alpha real (VP9) para que las escenas se vean a través, y te damos el punto de transición en ms para OBS.`},
-  {cat:'streaming',ico:'🎥',name:'WEBCAM FRAME',href:'/webcam-frame/',tag:'obs · marco de cámara',desc:`Marco animado para tu cámara: brackets HUD, borde neón, marcha de puntos, scan que recorre el borde y una placa con tu nombre + LIVE. Forma rectángulo/redondeado/círculo. El centro es transparente (ahí se ve tu cam). Export HTML transparente para Browser Source + PNG.`},
-  {cat:'streaming',ico:'🧩',name:'PANELS',href:'/panels/',tag:'twitch · about · png',desc:`Los paneles "about/info" que van debajo de tu stream (sobre mí, horarios, redes, donar, reglas, specs) como imágenes PNG con tu marca. Editás títulos e íconos, elegís estilo (barra/brackets/glitch/minimal) y color, y descargás cada uno o todos. Ancho 320px en alta 2×.`},
-  {cat:'streaming',ico:'⏱️',name:'COUNTDOWN',href:'/countdown/',tag:'obs · timer · browser source',desc:`Timer de cuenta regresiva para el arranque, breaks o el "ya vuelvo": por duración (empezamos en 05:00) o hasta una hora fija, con anillo de progreso, mensaje al terminar y sonido opcional. Export HTML que arranca al cargar y acepta el tiempo por URL (?min= / ?until=) + PNG.`},
-  {cat:'packaging',ico:'📦',name:'PACKGEN',href:'/packgen/',tag:'packaging · troquel',desc:`Generá plantillas de packaging (caja recta, tuck-end, hexagonal, pillow, pirámide, sleeve): plantilla 2D con cortes/pliegues, vista 3D, secuencia de armado paso a paso con tips de producción y export SVG listo para troquel.`},
-  {cat:'negocio',ico:'⌖',name:'AUDITORÍA',href:'/auditoria/',tag:'búsqueda · leads',desc:`Buscá comercios de cualquier zona en Google Maps y mirá quién no tiene web ni redes. Abierta y sin cuenta: funciona en tu navegador con tu propia clave de Google.`},
-  {cat:'negocio',ico:'🫙',name:'EMBUDO',href:'/embudo/',tag:'crm · funnel · kanban',desc:`El tablero para trabajar tu lista de ventas: traés negocios de la AUDITORÍA (con los pipelines que le faltan ya sugeridos) y los movés por las etapas — Prospecto → Contactado → Propuesta → Cerrado / Perdido — arrastrando, con notas, próxima acción, fecha y valor estimado.`},
-  {cat:'negocio',ico:'🏪',name:'SERVICIOS COMERCIOS',href:'/servicios-comercios/',tag:'landing · medidor + catálogo',feat:1,desc:`La página pública de la línea de automatización para comercios locales: un hero, el MEDIDOR DE GESTIÓN embebido (respondés y ves tu nivel + tus oportunidades en vivo) y el catálogo completo de los 13 servicios agrupados con precio y CTA a contacto. La puerta de entrada a la venta de pipelines — sin mezclar con la oferta high-end de Studio.`},
-  {cat:'negocio',ico:'🖼️',name:'VITRINA',href:'/vitrina/',tag:'previsualización IA · cierre',feat:1,desc:`El arma de cierre visual del embudo: elegís un comercio (de AUDITORÍA o a mano), cargás sus datos y estética, y arma los prompts afinados para Nano Banana Pro / Higgsfield que renderizan su presencia digital soñada — web, perfil de Instagram, fotos de producto, antes/después con foto real y refresh del logo. El asset "esto podés ser vos" que cierra la venta. Los prompts salen acá; las imágenes las disparás en Higgsfield o te las genera Claude con el MCP.`},
-  {cat:'negocio',ico:'🎚️',name:'MEDIDOR DE GESTIÓN',href:'/medidor-gestion/',tag:'diagnóstico · manual→auto',feat:1,desc:`Un cuestionario corto que mide cuán automatizada está la GESTIÓN de un negocio — no el producto, sino cómo lo maneja: de 0 (todo a pulmón) a 100 (piloto automático), con una campana/aguja que se mueve en vivo. Al final, el nivel, el perfil por área (atención, pedidos, turnos, cobros, clientes, redes, números) y las mayores oportunidades: cada tarea manual mapeada al servicio de PIPELINES que la resuelve, con precio. El gancho de diagnóstico que abre la venta.`},
-  {cat:'negocio',ico:'🔀',name:'PIPELINES',href:'/pipelines/',tag:'automatización · ventas',feat:1,desc:`Elegís un comercio de los que relevamos en AUDITORÍA y la app detecta qué le falta (web, WhatsApp Business, redes) y arma el pipeline de automatización que le podés vender — paso a paso, con tu costo y el presupuesto al cliente.`},
-  {cat:'negocio',ico:'🗣️',name:'GUÍA DE VENTA',href:'/guia-venta/',tag:'ventas · guiones · objeciones',desc:`El manual de campo para vender los pipelines: el proceso completo (prospección → cierre → onboarding), reglas de oro, y por cada servicio el pitch de 30 segundos, el primer mensaje de WhatsApp, preguntas de diagnóstico y objeciones con su respuesta.`},
-  {cat:'negocio',ico:'✍️',name:'CONTRATO',href:'/contrato/',tag:'acuerdo · legal · pdf',desc:`El acuerdo de prestación de servicios por escrito: partes, objeto, precio y forma de pago (seña + saldo + abono), plazos, alcance y revisiones, confidencialidad, vigencia y cancelación. Cláusulas que se ajustan a los servicios elegidos. Listo para PDF y firmar.`},
-  {cat:'negocio',ico:'🛠️',name:'SETUP MAKER',href:'/setup-maker/',tag:'armado · stack · checklist',desc:`El manual de armado que cierra el triángulo con PIPELINES y GUÍA DE VENTA: por cada servicio, qué marcas y herramientas intervienen (gratis/freemium/pago con alternativas), el paso a paso con tiempos, los detalles legales y el checklist de entrega con progreso guardado.`},
-  {cat:'negocio',ico:'📄',name:'PROPUESTA',href:'/propuesta/',tag:'cierre · presupuesto · pdf',desc:`Convierte tu selección de PIPELINES en una propuesta con tu marca lista para imprimir o guardar en PDF: portada, diagnóstico, servicios con lo que incluye cada uno, la inversión con forma de pago (seña + saldo) y condiciones.`},
-  {cat:'negocio',ico:'🧮',name:'CALCULADORA',href:'/calculadora/',tag:'roi · margen · precios',desc:`Dos calculadoras en una: la de tu rentabilidad (cuánto te queda por hora de armado) y la del ROI del cliente (en cuánto se paga solo cada pipeline, con payback y ganancia del año 1). El argumento que cierra la venta — hablar de la plata.`},
-  {cat:'negocio',ico:'📊',name:'REPORTE',href:'/reporte/',tag:'mensual · métricas · pdf',desc:`El reporte mensual que justifica el abono de los pipelines recurrentes: elegís qué servicios reportar, cargás los números del mes y del anterior, y sale un reporte de una página con tu marca — KPIs, variación mes a mes y detalle por servicio. Listo para PDF.`},
-  {cat:'negocio',ico:'▦',name:'QR + WA STUDIO',href:'/qr-wa/',tag:'qr · whatsapp · pdf/png/svg',desc:`Generá QR y links de WhatsApp con mensaje prellenado para menú, reseñas, alta de email o turnos. QR real generado 100% en tu navegador, descargable en PNG y SVG vectorial para imprimir y laminar. Con texto debajo, color y nivel de corrección.`},
-  {cat:'negocio',ico:'🧾',name:'FACTURA AR',href:'/factura-ar/',tag:'fiscal · qr/iva',desc:`Armá comprobantes argentinos (A/B/C), calculá IVA discriminado, validá CUIT y generá el QR oficial de AFIP/ARCA. No se conecta a ARCA: arma, calcula y visualiza. 100% local.`},
-  {cat:'negocio',ico:'💡',name:'MARKETING PROPOSAL',href:'/marketing-proposal/',tag:'ideas locas · ia · repo',desc:`Motor de ideas de marketing fuera de serie según el rubro o servicio: guerrilla, retos virales, colaboraciones raras, stunts, gamificación. Banco local (sin clave) o con IA poniendo tu propia clave de Gemini. Guardás las que te gustan en un repositorio filtrable.`},
-  {cat:'produccion',ico:'📝',name:'BRIEF',href:'/brief/',tag:'arranque · proyecto · pdf',desc:`El punto de partida de una producción: qué hay que hacer, para quién, con qué estética y para cuándo. Tipo de pieza, objetivo, concepto, público, entregables, tono y referencias, distribución, audio y cronograma. Sale un brief con tu marca listo para PDF.`},
-  {cat:'produccion',ico:'🚀',name:'KIT DE LANZAMIENTO',href:'/kit-lanzamiento/',tag:'rubro · shotlist → cine-ia',feat:1,desc:`Elegís tu rubro (gastronomía, producto/ecommerce, indumentaria) y arma el kit de lanzamiento visual: la secuencia exacta de tomas que necesitás, cada una con su prompt afinado, el modelo recomendado y el formato. No son prompts sueltos: es el orden de escena que hace el producto perfecto. Copiás, imprimís el kit o exportás un shotlist.json listo para generar con el pipeline cine-ia.`},
-  {cat:'produccion',ico:'✍️',name:'GUIÓN DE CAMPAÑA',href:'/guion-campana/',tag:'copy · lanzamiento · por rubro',feat:1,desc:`El gemelo verbal del KIT DE LANZAMIENTO: elegís tu rubro y baja el copy de toda la campaña — hooks que frenan el scroll, caption, CTA y hashtags — por cada momento del lanzamiento (teaser → anuncio → prueba → oferta → cierre) y adaptado por plataforma. Tres tonos (cercano, premium, express). Copiás cada pieza o imprimís el guión entero.`},
-  {cat:'produccion',ico:'📋',name:'REGISTRO DE PLANOS',href:'/registro-planos/',tag:'shotlist · tracker · guía',feat:1,desc:`El tablero para seguir tu producción plano a plano: importás el shotlist.json del KIT DE LANZAMIENTO y vas tildando cada plano (pendiente → generado → aprobado) con su link de asset y notas de continuidad. Para quien no sabe qué es un "cenital" o un "contrapicado", cada tarjeta explica en criollo qué es ese plano y cómo lograrlo — con el celu o generándolo con IA — más un diccionario de planos completo. Export shotlist.json actualizado, listo para cine-ia.`},
-  {cat:'produccion',ico:'🎞️',name:'STORYBOARD',href:'/storyboard/',tag:'guión · planos · timeline',desc:`El plan plano a plano: cada plano con su duración, tipo, acción y notas (transición, fx, texto). El total se compara con tu duración objetivo y una línea de tiempo muestra el ritmo. Reordenás con ▲▼ y sale una hoja de guión lista para PDF.`},
-  {cat:'produccion',ico:'🎬',name:'PROYECTOS AV',href:'/proyectos-av/',tag:'pipeline · kanban',desc:`El tablero de tus proyectos audiovisuales: movelos por Brief → Producción → Revisión → Aprobado → Entregado arrastrando, con cliente, tipo, próximo hito con fecha (vencido en rojo), caché y notas. El panel de control de tu estudio.`},
-  {cat:'produccion',ico:'📦',name:'ENTREGA',href:'/entrega/',tag:'specs · acta · pdf',desc:`El cierre del proyecto: elegís las plataformas de destino y la app arma la tabla de especificaciones recomendadas (resolución, aspecto, formato), marcás los entregables, cargás el link de descarga y los derechos de uso, y sale un acta de entrega lista para PDF.`},
-  {cat:'vivo',ico:'📅',name:'GIGS',href:'/gigs/',tag:'agenda · fechas · kanban',desc:`El tablero de tus fechas: movelas por Contacto → Confirmada → Preparando → Tocada → Cobrada arrastrando, con venue, ciudad, fecha del show, caché, próximo paso y notas. Tu agenda de VJ en el navegador.`},
-  {cat:'vivo',ico:'🎛️',name:'RIDER',href:'/rider/',tag:'técnico · venue · pdf',desc:`Lo que necesitás del venue: qué señal de video entregás, qué pantalla/proyección hace falta, dónde va la mesa, la señal de audio para sync (audio-reactivo / timecode), energía y tiempos de armado. Sale un rider técnico con tu marca listo para PDF.`},
-  {cat:'vivo',ico:'▤',name:'CUE SHEET',href:'/cue-sheet/',tag:'guión · set · timecode',desc:`El guión del set momento a momento: cada cue con su duración, el track o sección, qué escena/preset visual disparás y las notas. Los tiempos de inicio se calculan solos y el total te dice cuánto dura el set. Hoja de cues lista para PDF.`},
-  {cat:'vivo',ico:'✅',name:'CHECKLIST',href:'/checklist-show/',tag:'pre-show · armado · teardown',desc:`La lista que salva shows: antes de salir, armado en el venue, durante y teardown, con barra de progreso que se guarda sola. Agregás tus propios ítems, la imprimís para tenerla en papel, y la reseteás antes de cada fecha.`},
-  {cat:'marca',ico:'🎨',name:'BRAND KIT',href:'/brand-kit/',tag:'manual de marca · pdf',feat:1,desc:`Junta LETRAS (logo), PALETA (colores) y TIPOS (tipografías) en un mini-manual de marca: portada, logo con área de protección y reglas, paleta con HEX/RGB, tipografías con muestra en vivo, tono de voz y reglas de uso. Sale un manual completo listo para PDF.`},
-  {cat:'marca',ico:'🖼️',name:'MOODBOARD',href:'/moodboard/',tag:'referencias · clima visual',desc:`El tablero de referencias para arrancar un proyecto: sumás imágenes (se achican solas), colores y palabras clave, y armás el clima visual antes de producir. Lo imprimís a PDF para presentarlo. Todo en el navegador.`},
-  {cat:'marca',ico:'🗓️',name:'CALENDARIO',href:'/calendario/',tag:'contenido · grilla mensual',desc:`Planificá el contenido del mes de un vistazo: tocás un día y sumás posts con tipo (reel, feed, story…), tema, plataforma y estado (idea → listo → publicado). El color marca el estado. Batcheás el mes y lo imprimís a PDF.`},
-  {cat:'marca',ico:'🖌️',name:'COMPOSITOR',href:'/compositor/',tag:'posts · pieza · png',desc:`Armá posts con tu identidad en segundos: formato, fondo con tu paleta, titular y bajada en tus tipografías y tu logo. Toma la paleta, fuentes y logo del BRAND KIT automáticamente, vista en vivo y export PNG en alta para publicar.`},
-];
+(() => {
+  const { cats, apps, cat, esc, coma, plural, va } = window.HGC;
+  const $ = (id) => document.getElementById(id);
+  const barras = HGC.barras($('barras'));
 
-/* ================= LAUNCHER ================= */
-const $=id=>document.getElementById(id);
-const featApps=APPS.filter(a=>a.feat);
-function countFor(id){ return id==='destacados'?featApps.length:APPS.filter(a=>a.cat===id).length; }
-let current='destacados', searching=false;
+  /* El catálogo: un grupo por categoría, en el orden de las barras. */
+  $('catalogo').innerHTML = cats.map((c) => `<section class="grupo" id="c-${esc(c.id)}" data-cat="${esc(c.id)}" style="--c:${c.c};--t:${c.t}" aria-labelledby="t-${esc(c.id)}">
+      <h2 id="t-${esc(c.id)}"><i></i>${esc(c.name)} <small>${esc(coma(c.sub))}</small></h2>
+      <ul class="apps">${apps.filter((a) => a.cat === c.id).map((a) => `<li data-k="${apps.indexOf(a)}"${a.feat ? ' class="dest"' : ''}><a href="${esc(a.href)}">
+        <b>${a.feat ? '<span class="hg-salto">Destacada: </span>' : ''}${esc(a.name)}</b><em>${esc(coma(a.tag))}</em><span class="d">${esc(a.desc)}</span></a></li>`).join('')}</ul>
+    </section>`).join('');
+  const grupos = [...document.querySelectorAll('.grupo')];
+  const items = [...document.querySelectorAll('.apps li')];
 
-const rail=$('rail');
-CATS.forEach(c=>{
-  const b=document.createElement('button');
-  b.className='catbtn'+(c.feat?' feat':'');b.dataset.id=c.id;
-  b.innerHTML=`<span class="cico">${c.ico}</span><span class="cname">${c.name}<small>${c.sub}</small></span><span class="ccount">${countFor(c.id)}</span>`;
-  b.onclick=()=>select(c.id);
-  rail.appendChild(b);
-});
+  /* El estado sale de la dirección, así un enlace abre lo mismo: #audio y ?q=gif. */
+  const q = $('q');
+  const estado = { q: new URLSearchParams(location.search).get('q') || '', cat: '' };
+  const delHash = () => { const id = decodeURIComponent(location.hash.slice(1)); return cats.some((c) => c.id === id) ? id : ''; };
+  estado.cat = delHash();
+  q.value = estado.q;
 
-function cardEl(a){
-  const cat=CATS.find(c=>c.id===a.cat);
-  const el=document.createElement('a');el.className='card';el.href=a.href;
-  const pill=(searching&&cat)?`<div class="catpill">${cat.ico} ${cat.name}</div>`:'';
-  el.innerHTML=`${pill}<div class="ico">${a.ico}</div><h3></h3><div class="tag"></div><p></p><div class="go">ABRIR →</div>`;
-  el.querySelector('h3').textContent=a.name;
-  el.querySelector('.tag').textContent=a.tag;
-  el.querySelector('p').textContent=a.desc;
-  return el;
-}
-function render(list,title,sub){
-  const grid=$('grid');grid.innerHTML='';
-  $('curTitle').textContent=title;$('curSub').textContent=sub||'';
-  if(!list.length){grid.innerHTML='<div class="empty">Nada por acá. Probá otra búsqueda.</div>';return;}
-  list.forEach((a,i)=>{const el=cardEl(a);el.style.animationDelay=(i*22)+'ms';grid.appendChild(el);});
-}
-function select(id){
-  current=id;searching=false;$('search').value='';
-  document.querySelectorAll('.catbtn').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
-  const c=CATS.find(x=>x.id===id);
-  const list=id==='destacados'?featApps:APPS.filter(a=>a.cat===id);
-  render(list, c.name, id==='destacados'?'los más usados del taller':c.sub+' · '+list.length+' apps');
-}
-function search(q){
-  q=q.trim().toLowerCase();
-  if(!q){searching=false;select(current);return;}
-  searching=true;
-  document.querySelectorAll('.catbtn').forEach(b=>b.classList.remove('on'));
-  const list=APPS.filter(a=>{const cat=CATS.find(c=>c.id===a.cat);return (a.name+' '+a.tag+' '+a.desc+' '+(cat?cat.name:'')).toLowerCase().includes(q);});
-  render(list, 'Resultados', list.length+' herramienta'+(list.length===1?'':'s')+' · "'+q+'"');
-}
-
-$('search').addEventListener('input',e=>search(e.target.value));
-document.addEventListener('keydown',e=>{
-  if(e.key==='/'&&document.activeElement!==$('search')){e.preventDefault();$('search').focus();}
-  if(e.key==='Escape'&&document.activeElement===$('search')){$('search').value='';$('search').blur();select(current);}
-});
-$('nApps').textContent=APPS.length;
-$('nCats').textContent=CATS.length-1;
-select('destacados');
-
-/* ================= SHADER BG (WebGL, ambiente HG) ================= */
-(function shaderBG(){
-  const cv=$('bg');const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:false});
-  if(!gl){return;} // sin webgl → queda el fondo negro, la UI funciona igual
-  const VS=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
-  const FS=`precision highp float;uniform float T;uniform vec2 R;uniform vec2 M;
-  float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-    float a=hash(i),b=hash(i+vec2(1,0)),c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
-    return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
-  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
-  void main(){
-    vec2 uv=gl_FragCoord.xy/R;
-    vec2 p=(gl_FragCoord.xy-.5*R)/R.y;
-    float t=T*0.045;
-    vec2 mo=(M-.5)*0.4;
-    vec2 q=vec2(fbm(p*1.4+mo+t), fbm(p*1.4+vec2(4.2,1.3)-t));
-    float f=fbm(p*1.5+1.8*q+vec2(0.,t));
-    vec3 base=vec3(0.015,0.03,0.02);
-    vec3 acid=vec3(0.45,0.75,0.04);
-    vec3 cyan=vec3(0.06,0.4,0.5);
-    vec3 col=mix(base, acid, smoothstep(0.25,0.95,f));
-    col+=cyan*pow(max(0.,q.x),2.5)*0.6;
-    col=mix(col, vec3(0.85,0.06,0.28), pow(max(0.,f-0.78),2.0)*1.4);
-    col*=1.0-0.55*length(p*vec2(0.75,1.0));
-    col*=0.92+0.08*sin(gl_FragCoord.y*0.7+T*1.5);
-    gl_FragColor=vec4(col,1.0);
-  }`;
-  function sh(src,type){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(s));return null;}return s;}
-  const prog=gl.createProgram();const vs=sh(VS,gl.VERTEX_SHADER),fs=sh(FS,gl.FRAGMENT_SHADER);
-  if(!vs||!fs){return;} gl.attachShader(prog,vs);gl.attachShader(prog,fs);gl.linkProgram(prog);
-  if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){console.warn(gl.getProgramInfoLog(prog));return;}
-  gl.useProgram(prog);
-  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-  const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  const uT=gl.getUniformLocation(prog,'T'),uR=gl.getUniformLocation(prog,'R'),uM=gl.getUniformLocation(prog,'M');
-  let mx=0.5,my=0.5;
-  function resize(){const dpr=Math.min(devicePixelRatio||1,1.5);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;gl.viewport(0,0,cv.width,cv.height);}
-  resize();addEventListener('resize',resize);
-  addEventListener('mousemove',e=>{mx=e.clientX/innerWidth;my=1-e.clientY/innerHeight;});
-  const t0=Date.now();
-  function frame(){gl.useProgram(prog);gl.uniform1f(uT,(Date.now()-t0)/1000);gl.uniform2f(uR,cv.width,cv.height);gl.uniform2f(uM,mx,my);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(frame);}
-  frame();
-  requestAnimationFrame(()=>cv.classList.add('on'));
+  function aplicar() {
+    let quedan = 0;
+    for (const li of items) {
+      const a = apps[Number(li.dataset.k)];
+      const queda = (!estado.cat || a.cat === estado.cat) && va(a, estado.q);
+      li.hidden = !queda;
+      if (queda) quedan++;
+    }
+    for (const g of grupos) g.hidden = !g.querySelector('.apps li:not([hidden])');
+    for (const b of barras) b.setAttribute('aria-pressed', String(b.dataset.cat === estado.cat));
+    const texto = estado.q.trim(), c = estado.cat && cat(estado.cat);
+    $('quitar').hidden = !(c || texto);
+    $('estado').innerHTML = !c && !texto
+      ? `<b>${plural(apps.length)}</b> en ${cats.length} categorías. La <span class="estrella">✦</span> marca las destacadas.`
+      : `<b>${quedan} de ${apps.length}</b>${c ? ` en ${esc(c.name)}` : ''}${texto ? ` para «${esc(texto)}»` : ''}.${quedan && texto ? ' Enter abre la primera.' : ''}`;
+    $('vacio').hidden = quedan > 0;
+    if (!quedan) $('vacio').textContent = `Ninguna herramienta coincide con «${texto}»${c ? ` en ${c.name}` : ''}. Probá con otra palabra, o quitá el filtro para ver las ${apps.length}.`;
+  }
+  const fijar = (id) => {
+    estado.cat = id;
+    history.replaceState(null, '', location.pathname + location.search + (id ? '#' + id : ''));
+    aplicar();
+  };
+  for (const b of barras) b.addEventListener('click', () => fijar(estado.cat === b.dataset.cat ? '' : b.dataset.cat));
+  addEventListener('hashchange', () => { estado.cat = delHash(); aplicar(); });
+  q.addEventListener('input', () => { estado.q = q.value; aplicar(); });
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { q.value = ''; estado.q = ''; aplicar(); return; }
+    if (e.key !== 'Enter' || !estado.q.trim()) return;
+    const primera = items.find((li) => !li.hidden);
+    if (primera) location.href = primera.firstElementChild.href;
+  });
+  $('quitar').addEventListener('click', () => { q.value = ''; estado.q = ''; fijar(''); q.focus(); });
+  // «/» lleva al buscador, como en el hub de siempre; escribir en cualquier lado, también.
+  document.addEventListener('keydown', (e) => { if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
+  HGC.escribirBusca(q);
+  aplicar();
 })();
 </script>
-</body></html>
+</body>
+</html>

@@ -1,146 +1,93 @@
 /* ═══════════════════════════════════════════════
-   HG — VL / BLOG — sistema compartido
-   Hereda tokens de la landing pero baja la intensidad
-   para sostener lectura larga (brutalismo legible).
+   HUMAN GLITCHE / BLOG — versión 2 (2026-12)
+
+   Va DESPUÉS de /hg/base.css, que trae los colores, las dos tipografías, la
+   tira de arriba y el pie. Acá queda solo lo del blog: la nota para leer.
+
+   Las clases son las de siempre (.bart, .bart-body, .bnext…): las 14 notas no
+   cambiaron su marcado, cambió esta hoja.
    ═══════════════════════════════════════════════ */
-*{margin:0;padding:0;box-sizing:border-box;}
+
+/* Los nombres viejos de los tokens siguen existiendo: el bloque de la newsletter
+   que va al pie de cada nota trae su propio <style> y los usa. */
 :root{
-  --black:#050505;
-  --white:#f0ede6;
-  --acid:#b8ff00;
-  --glitch:#ff2d55;
-  --mono:'Space Mono',monospace;
-  --display:'Bebas Neue',sans-serif;
-  --body:'DM Sans',sans-serif;
-  --ink: rgba(240,237,230,0.62);   /* color de cuerpo — más suave que la landing */
-  --ink-soft: rgba(240,237,230,0.34);
-  --line: rgba(240,237,230,0.08);
-}
-html{scroll-behavior:smooth;}
-body{
-  background:var(--black);color:var(--white);
-  font-family:var(--body);overflow-x:hidden;
-}
-body::before{
-  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.3;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  --black:var(--negro); --white:var(--blanco); --acid:var(--acido); --glitch:#f4392f;
+  --mono:var(--f); --display:var(--f-cartel); --body:var(--f);
+  --ink:#d9d9d9; --ink-soft:var(--gris); --line:var(--linea);
 }
 
-/* ───────── NAV ───────── */
-.bnav{
-  position:relative;z-index:5;
-  display:flex;justify-content:space-between;align-items:center;
-  padding:2rem 8vw;
-  border-bottom:1px solid var(--line);
-}
-.bnav-logo{font-family:var(--mono);font-size:11px;letter-spacing:0.2em;color:rgba(240,237,230,0.4);text-decoration:none;}
-.bnav-back{font-family:var(--mono);font-size:10px;letter-spacing:0.25em;color:var(--acid);text-decoration:none;border-bottom:1px solid var(--acid);padding-bottom:2px;}
-.bnav-back:hover{opacity:0.7;}
+.bwrap{max-width:var(--ancho);margin:0 auto;padding:0 var(--borde)}
 
-/* ───────── LAYOUT BASE ───────── */
-.bwrap{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:0 8vw;}
+/* ───────── LA NOTA ───────── */
+.bart{padding-top:56px;padding-bottom:100px}
+.bart-head{max-width:920px;margin:0 auto 54px}
+.bart-tag{display:inline-block;background:var(--acido);color:var(--negro);font-weight:700;font-size:13.5px;line-height:1;padding:6px 9px;margin-bottom:22px}
+.bart-title{margin:0 0 22px;font:900 clamp(44px,7.4vw,112px)/.92 var(--f-cartel);text-transform:uppercase}
+.bart-dek{margin:0;font-size:clamp(19px,1.6vw,23px);line-height:1.45;max-width:62ch;color:var(--blanco)}
+.bart-dek strong{font-weight:500}
+.bart-meta{margin-top:26px;font-size:15px;color:var(--gris)}
+.bart-meta span{color:var(--blanco);font-weight:700}
 
-/* ───────── BLOG INDEX — header ───────── */
-.bhead{padding:7vh 0 5vh;border-bottom:1px solid var(--line);}
-.bhead-eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:0.35em;color:var(--acid);margin-bottom:1.2rem;}
-.bhead-title{font-family:var(--display);font-size:clamp(3.2rem,9vw,7.5rem);line-height:0.9;}
-.bhead-sub{font-family:var(--mono);font-size:11px;color:var(--ink-soft);letter-spacing:0.1em;line-height:1.9;margin-top:1.5rem;max-width:480px;}
+/* El cuerpo: una columna de lectura. Blanco bajado un punto, que sobre negro puro cansa menos. */
+.bart-body{max-width:680px;margin:0 auto;font-size:18.5px;line-height:1.7;color:var(--ink)}
+.bart-body h2{margin:58px 0 20px;font:900 clamp(30px,3.6vw,46px)/1 var(--f-cartel);text-transform:uppercase;color:var(--blanco)}
+.bart-body h2 strong{font-weight:inherit;color:var(--acido)}
+.bart-body h3{margin:40px 0 14px;font:700 19px/1.3 var(--f);color:var(--blanco)}
+.bart-body p{margin:0 0 22px}
+.bart-body > p:first-of-type{font-size:21px;line-height:1.6;color:var(--blanco)}
+.bart-body strong{color:var(--blanco);font-weight:700}
+.bart-body em{font-style:normal;color:var(--acido)}
+.bart-body a{color:var(--acido);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.bart-body a:hover{background:var(--acido);color:var(--negro);text-decoration:none}
+.bart-body code{font:.86em ui-monospace,'SF Mono',Menlo,Consolas,monospace;background:#1c1c1c;color:var(--blanco);padding:2px 6px}
+.bart-body ul,.bart-body ol{margin:0 0 26px;padding:0;list-style:none;border-bottom:1px solid var(--linea)}
+.bart-body li{position:relative;padding:11px 0 11px 30px;border-top:1px solid var(--linea)}
+.bart-body ul li::before{content:"✦";position:absolute;left:2px;top:15px;color:var(--acido);font-size:.62em}
+.bart-body ol{counter-reset:bn}
+.bart-body ol li{counter-increment:bn}
+.bart-body ol li::before{content:counter(bn);position:absolute;left:2px;top:10px;font:900 1.05em/1.5 var(--f-cartel);color:var(--acido)}
+.bart-body blockquote{margin:44px 0;padding:4px 0 4px 26px;border-left:6px solid var(--acido);font:800 clamp(26px,3.2vw,40px)/1.06 var(--f-cartel);text-transform:uppercase;color:var(--blanco)}
+.bart-body blockquote p{margin:0;font-size:inherit;line-height:inherit;color:inherit}
+.bart-body hr{border:0;border-top:2px solid var(--blanco);margin:56px 0}
+.bart-body img{max-width:100%;height:auto;display:block;margin:38px 0}
+.bart-body table{width:100%;border-collapse:collapse;margin:0 0 26px;font-size:16.5px}
+.bart-body th,.bart-body td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-top:1px solid var(--linea)}
+.bart-body th{color:var(--blanco);font-weight:700}
+.bart-body article{margin:0 0 22px}
 
-/* ───────── ETIQUETA DE SECCIÓN DEL ÍNDICE ───────── */
-.bsec-label{
-  font-family:var(--mono);font-size:10px;letter-spacing:0.3em;color:var(--acid);
-  margin:5vh 0 1.4rem;padding-bottom:0.8rem;border-bottom:1px solid var(--line);
-  display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;
-}
-.bsec-label span:last-child{font-size:9px;letter-spacing:0.15em;color:var(--ink-soft);text-transform:none;}
-.bsec-label:first-of-type{margin-top:0;}
+/* ───────── VOLVER ───────── */
+.bnext{max-width:680px;margin:64px auto 0;padding-top:26px;border-top:2px solid var(--blanco);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.bnext a{font-weight:700;text-decoration:underline;text-decoration-color:var(--acido);text-decoration-thickness:2px;text-underline-offset:6px}
+.bnext a:hover{background:var(--acido);color:var(--negro);text-decoration:none}
 
-/* ───────── GRID DE POSTS (brutalista, hereda de .blog-grid) ───────── */
-.bgrid{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));
-  gap:1px;background:var(--line);
-  margin:0;
-}
-.bcard{
-  display:block;background:var(--black);text-decoration:none;color:inherit;
-  padding:2.4rem 1.9rem;position:relative;overflow:hidden;cursor:pointer;
-  transition:background 0.3s;
-}
-.bcard::before{
-  content:'';position:absolute;inset:0;background:var(--acid);
-  transform:translateY(101%);transition:transform 0.45s cubic-bezier(0.16,1,0.3,1);z-index:0;
-}
-.bcard:hover::before{transform:translateY(0);}
-.bcard:hover .b-num,.bcard:hover .b-title,.bcard:hover .b-meta,.bcard:hover .b-tag{color:var(--black)!important;}
-.bcard:hover .b-tag{border-color:rgba(0,0,0,0.25)!important;}
-.b-num{font-family:var(--mono);font-size:9px;color:rgba(240,237,230,0.22);margin-bottom:1.8rem;position:relative;z-index:1;transition:color 0.25s;}
-.b-title{font-family:var(--display);font-size:1.85rem;line-height:1.05;margin-bottom:0.9rem;position:relative;z-index:1;transition:color 0.25s;}
-.b-dek{font-family:var(--mono);font-size:10px;color:var(--ink-soft);line-height:1.8;position:relative;z-index:1;margin-bottom:1.4rem;}
-.b-meta{font-family:var(--mono);font-size:9px;color:rgba(240,237,230,0.28);position:relative;z-index:1;transition:color 0.25s;}
-.b-tag{display:inline-block;font-family:var(--mono);font-size:8px;letter-spacing:0.2em;border:1px solid rgba(240,237,230,0.14);padding:3px 9px;margin-top:1.3rem;position:relative;z-index:1;transition:color 0.25s,border-color 0.25s;}
+/* ───────── LA NEWSLETTER, al pie de cada nota ─────────
+   Su <style> viene dentro de la nota y está pensado para una letra chica de
+   máquina. Con `body` adelante estas reglas le ganan y la llevan a la letra nueva. */
+body .nl-cap{max-width:680px;margin:64px auto 0;padding:30px 28px 28px;border:0;border-top:6px solid var(--acido);background:#141414}
+body .nl-eyebrow{font-size:14px;letter-spacing:0;font-weight:700;color:var(--acido);margin-bottom:14px}
+body .nl-title{font:900 clamp(30px,4vw,46px)/1 var(--f-cartel);text-transform:uppercase;margin:0 0 16px}
+body .nl-dek{font-size:17px;line-height:1.55;letter-spacing:0;color:var(--ink);max-width:56ch;margin:0 0 10px}
+body .nl-free{font-size:14px;letter-spacing:0;color:var(--gris);margin:0 0 22px}
+body .nl-form input,body .nl-form button{font-family:var(--f);font-size:16px;letter-spacing:0}
+body .nl-status{font-size:15px;letter-spacing:0}
+body .nl-fine{font-size:14.5px;line-height:1.55;letter-spacing:0;color:var(--gris)}
+body .nl-fine a{color:var(--blanco)}
 
-/* ───────── ARTÍCULO ───────── */
-.bart{padding:8vh 0 12vh;}
-.bart-head{max-width:760px;margin:0 auto 6vh;}
-.bart-tag{font-family:var(--mono);font-size:9px;letter-spacing:0.3em;color:var(--acid);border:1px solid rgba(184,255,0,0.3);padding:5px 14px;display:inline-block;margin-bottom:1.6rem;}
-.bart-title{font-family:var(--display);font-size:clamp(2.6rem,7vw,5.2rem);line-height:0.98;margin-bottom:1.2rem;}
-.bart-dek{font-family:var(--mono);font-size:13px;color:var(--ink-soft);line-height:1.9;max-width:600px;}
-.bart-meta{font-family:var(--mono);font-size:9px;letter-spacing:0.18em;color:rgba(240,237,230,0.28);margin-top:2rem;display:flex;gap:1.6rem;}
-.bart-meta span{color:var(--acid);}
+/* ───────── EL ÍNDICE ───────── */
+.bidx{padding-top:44px}
+.bidx h1{font-size:clamp(72px,13vw,200px);line-height:.8}
+.bidx .intro{margin:22px 0 0;font-size:clamp(17px,1.4vw,20px);line-height:1.5;max-width:60ch;color:var(--gris)}
+.bsec{padding-top:64px}
+.bsec h2{margin:0 0 20px;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px;font:900 clamp(30px,3.6vw,52px)/.95 var(--f-cartel);text-transform:uppercase}
+.bsec h2 small{font:400 17px/1.3 var(--f);text-transform:none;color:var(--gris)}
+.bidx + .hg-pie,.bart + .hg-pie{margin-top:110px}
 
-.bart-body{max-width:680px;margin:0 auto;font-size:1.05rem;line-height:1.85;color:var(--ink);}
-.bart-body h2{
-  font-family:var(--display);font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.05;
-  color:var(--white);margin:3.2rem 0 1.3rem;letter-spacing:0.01em;
-}
-.bart-body h2 strong{color:var(--acid);font-weight:inherit;}
-.bart-body h3{
-  font-family:var(--mono);font-size:13px;letter-spacing:0.12em;text-transform:uppercase;
-  color:var(--acid);margin:2.4rem 0 1rem;
-}
-.bart-body p{margin:0 0 1.4rem;}
-.bart-body p:first-of-type{font-size:1.18rem;color:var(--white);}
-.bart-body strong{color:var(--white);font-weight:500;}
-.bart-body em{color:var(--acid);font-style:normal;border-bottom:1px dotted rgba(184,255,0,0.4);}
-.bart-body a{color:var(--acid);text-decoration:underline;text-underline-offset:3px;}
-.bart-body code{font-family:var(--mono);font-size:0.85em;background:rgba(240,237,230,0.06);padding:1px 6px;border-radius:2px;color:var(--acid);}
-.bart-body ul,.bart-body ol{margin:0 0 1.6rem;padding-left:0;list-style:none;}
-.bart-body li{
-  position:relative;padding:0.4rem 0 0.4rem 1.6rem;
-  border-bottom:1px solid var(--line);font-size:1rem;
-}
-.bart-body li::before{content:'→';position:absolute;left:0;color:var(--acid);font-family:var(--mono);}
-.bart-body ol{counter-reset:bn;}
-.bart-body ol li{counter-increment:bn;}
-.bart-body ol li::before{content:counter(bn) '.';font-family:var(--mono);font-size:0.8em;color:var(--acid);}
-.bart-body blockquote{
-  margin:2.6rem 0;padding:1.6rem 0 1.6rem 1.8rem;
-  border-left:2px solid var(--acid);
-  font-family:var(--display);font-size:clamp(1.4rem,3vw,2rem);line-height:1.18;
-  color:var(--white);letter-spacing:0.005em;
-}
-.bart-body hr{border:none;border-top:1px solid var(--line);margin:3.4rem 0;}
-.bart-body img{max-width:100%;display:block;margin:2.4rem 0;border:1px solid var(--line);}
-
-/* ───────── NAV INFERIOR / VOLVER ───────── */
-.bnext{
-  max-width:680px;margin:6vh auto 0;padding-top:2.4rem;border-top:1px solid var(--line);
-  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;
-}
-.bnext a{font-family:var(--mono);font-size:10px;letter-spacing:0.22em;color:var(--acid);text-decoration:none;border-bottom:1px solid var(--acid);padding-bottom:2px;}
-.bnext a:hover{opacity:0.7;}
-
-/* ───────── FOOTER ───────── */
-.bfoot{
-  border-top:1px solid var(--line);padding:3rem 8vw;
-  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;
-  position:relative;z-index:2;
-}
-.bfoot span{font-family:var(--mono);font-size:9px;letter-spacing:0.12em;color:rgba(240,237,230,0.18);}
-.bfoot a{font-family:var(--mono);font-size:9px;letter-spacing:0.12em;color:var(--acid);text-decoration:none;opacity:0.6;}
-.bfoot a:hover{opacity:1;}
-
-@media(max-width:640px){
-  .bnav,.bwrap,.bfoot{padding-left:6vw;padding-right:6vw;}
-  .bgrid{grid-template-columns:1fr;}
+@media (max-width:760px){
+  .bart{padding-top:34px;padding-bottom:70px}
+  .bart-head{margin-bottom:38px}
+  .bart-body{font-size:17.5px}
+  .bart-body > p:first-of-type{font-size:19px}
+  .bidx{padding-top:26px}
+  .bsec{padding-top:48px}
+  body .nl-cap{padding:24px 18px}
 }

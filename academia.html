@@ -372,8 +372,8 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 <div id="wrap">
 
   <div id="top-bar">
-    <a id="back-link" href="home.html">← VOLVER AL SITIO</a>
-    <span style="text-align:right;"><a id="back-link" href="/vl/">VISUAL LAB</a> · <a id="back-link" href="home.html#perfil">MI PERFIL →</a></span>
+    <a id="back-link" href="/labs/">← LABS</a>
+    <span style="text-align:right;"><a id="back-link" href="/">HUMAN GLITCHE</a></span>
   </div>
 
   <h1 id="ac-title">ACADEMIA <span>HG</span></h1>
@@ -469,7 +469,8 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
     if(!lvlEl) return;
     lvlEl.textContent = lvl.name;
     if(!UID){
-      subEl.innerHTML = '<a href="home.html#auth-trigger" style="color:var(--acid);text-decoration:none;">Iniciá sesión</a> para guardar tu progreso y sumar XP';
+      // Sin cuenta (v2, 2026-12): el progreso vive en este navegador. Quien ya tenía sesión la conserva.
+      subEl.textContent = `${xp} XP — tu progreso se guarda en este navegador`;
     } else {
       subEl.textContent = `${xp} XP acumulada — autoevaluaciones de la comunidad HG`;
     }
@@ -485,14 +486,21 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
   }
 
   async function toggleTopic(mark, topicIndex, btn){
-    if(!UID || !TOKEN){
-      // sin sesión el contenido se lee igual; marcar lo aprendido necesita cuenta
-      const badge = document.getElementById('xp-badge');
-      if(badge){ badge.scrollIntoView({behavior:'smooth', block:'center'}); badge.animate([{boxShadow:'0 0 0 0 rgba(184,255,0,.6)'},{boxShadow:'0 0 0 10px rgba(184,255,0,0)'}],{duration:900}); }
-      return;
-    }
     const isDone = !!(PROGRESS[mark] && PROGRESS[mark][topicIndex]);
     const newVal = !isDone;
+    if(!UID || !TOKEN){
+      // Sin sesión (v2, 2026-12): lo aprendido se marca igual y se guarda en este navegador.
+      if(!PROGRESS[mark]) PROGRESS[mark] = {};
+      if(newVal) PROGRESS[mark][topicIndex] = true; else delete PROGRESS[mark][topicIndex];
+      saveLocalProgress();
+      const row = btn.closest('.topic-row');
+      btn.classList.toggle('done', newVal);
+      btn.textContent = newVal ? '✓' : '';
+      row.classList.toggle('done', newVal);
+      renderBadge();
+      renderPatches();
+      return;
+    }
     btn.disabled = true;
     try{
       const r = await fetch(`${FB_URL}/progress/${UID}/${mark}/${topicIndex}.json?auth=${TOKEN}`, {
@@ -743,6 +751,10 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
   }
 
   function getSession(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)||'null'); }catch(e){ return null; } }
+  // El progreso de quien no tiene cuenta: la misma forma que PROGRESS, en este navegador.
+  const LOCAL_PROGRESS_KEY = 'hg_academia_progreso_v1';
+  function loadLocalProgress(){ try{ const p = JSON.parse(localStorage.getItem(LOCAL_PROGRESS_KEY)||'{}'); return (p && typeof p === 'object') ? p : {}; }catch(e){ return {}; } }
+  function saveLocalProgress(){ try{ localStorage.setItem(LOCAL_PROGRESS_KEY, JSON.stringify(PROGRESS)); }catch(e){ /* modo privado: se pierde al cerrar, pero la página sigue andando */ } }
   function saveSession(s){ localStorage.setItem(LS_KEY, JSON.stringify(s)); }
 
   async function freshToken(session){
@@ -887,6 +899,7 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
     loadingEl.style.display = 'none';
     contentEl.classList.add('show');
     if(UID && TOKEN) await Promise.all([loadProgress(), loadPatches()]);
+    else PROGRESS = loadLocalProgress();
     renderBadge();
     renderPatches();
     renderGrid();
@@ -1100,7 +1113,6 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
     <div class="modal-body" id="modal-body"></div>
   </div>
 </div>
-<script defer src="chat-widget.js"></script>
   <script src="/glass/glass.js" defer></script>
 </body>
 </html>

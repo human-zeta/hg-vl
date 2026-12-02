@@ -1,135 +1,91 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Blog — HUMAN GLITCHE / VISUAL LAB</title>
-<meta name="description" content="Ensayos, manuales y bitácoras del laboratorio — shaders, visuales en tiempo real, herramientas, filosofía Human Glitche.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog — HUMAN GLITCHE</title>
+<meta name="description" content="Ensayos, manuales y bitácoras del laboratorio: shaders, visuales en tiempo real, herramientas y la filosofía de Human Glitche.">
+<link rel="canonical" href="https://www.hg-vl.com/es/blog/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.hg-vl.com/es/blog/">
+<meta property="og:title" content="Blog — HUMAN GLITCHE">
+<meta property="og:description" content="Por qué existe Human Glitche y cómo se aplica a crear de verdad; y, aparte, las herramientas y el criterio técnico para hacerlo.">
+<meta property="og:image" content="https://www.hg-vl.com/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!--
+  EL ÍNDICE DEL BLOG (versión 2). Lo escribe herramientas/hgvl-v2/fase4-blog.mjs
+  desde es/blog/notas.js: para sumar una nota, una línea allá y volver a correrlo
+  (o sumar a mano el <li> acá y la línea allá: tienen que decir lo mismo).
+-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hg/base.css">
 <link rel="stylesheet" href="./blog.css">
 <script defer src="/analitica/hg.js"></script>
 </head>
 <body>
-<nav class="bnav">
-  <a href="/" class="bnav-logo">HG — VL / 2026</a>
-  <a href="/es/blog/" class="bnav-back">← VOLVER AL BLOG</a>
-</nav>
-<div class="bwrap">
-  <header class="bhead">
-    <div class="bhead-eyebrow">HG — VL / BITÁCORA</div>
-    <h1 class="bhead-title">BLOG</h1>
-    <p class="bhead-sub">Dos cosas conviven acá: por qué existe Human Glitche y cómo se aplica eso a crear de verdad — y, aparte, las herramientas y el criterio técnico para hacerlo. Filosofía y stack, sin que uno disfrace al otro.</p>
-  </header>
-  <div class="bsec-label"><span>FILOSOFÍA & PRÁCTICA</span><span>de dónde viene esto y cómo se hace</span></div>
-  <div class="bgrid">
-    <a class="bcard" href="./glosario-glitch/">
-      <div class="b-num">014</div>
-      <div class="b-title">GLOSARIO GLITCH</div>
-      <div class="b-dek">Interfaz, glitch, cadena inevitable, los tres pilares — los términos propios del proyecto, definidos cortito y con links a donde se desarrollan a fondo.</div>
-      <div class="b-meta">4 min read</div>
-      <div class="b-tag">REFERENCIA</div>
-    </a>
-    <a class="bcard" href="./mapa-del-ecosistema/">
-      <div class="b-num">011</div>
-      <div class="b-title">EL MAPA DEL ECOSISTEMA</div>
-      <div class="b-dek">Human Glitche no es un proyecto, es un ecosistema en capas. El plano completo — qué existe hoy, qué se está construyendo y en qué orden.</div>
-      <div class="b-meta">7 min read</div>
-      <div class="b-tag">ECOSISTEMA</div>
-    </a>
-    <a class="bcard" href="./los-tres-pilares/">
-      <div class="b-num">010</div>
-      <div class="b-title">LOS TRES PILARES</div>
-      <div class="b-dek">Conciencia, Creación, Compartir — no como manifiesto abstracto, sino con ejemplos reales de cómo se ven cuando dejan de ser ideas y se vuelven trabajo.</div>
-      <div class="b-meta">6 min read</div>
-      <div class="b-tag">FILOSOFÍA</div>
-    </a>
-    <a class="bcard" href="./por-que-compartimos-todo/">
-      <div class="b-num">012</div>
-      <div class="b-title">POR QUÉ COMPARTIMOS TODO</div>
-      <div class="b-dek">Shaders gratis, manuales completos, código abierto. La lectura fácil es "son buena onda". La real es más fría, más calculada — y más interesante.</div>
-      <div class="b-meta">6 min read</div>
-      <div class="b-tag">FILOSOFÍA</div>
-    </a>
-    <a class="bcard" href="./bitacora-aether-isf/">
-      <div class="b-num">013</div>
-      <div class="b-title">BITÁCORA: CÓMO SE HACE AETHER ISF</div>
-      <div class="b-dek">No el resultado: el proceso. El making-of real de la herramienta — decisiones, trabas y cambios de rumbo incluidos.</div>
-      <div class="b-meta">6 min read</div>
-      <div class="b-tag">BITÁCORA</div>
-    </a>
-    <a class="bcard" href="./que-es-human-glitche/">
-      <div class="b-num">006</div>
-      <div class="b-title">QUÉ ES HUMAN GLITCHE</div>
-      <div class="b-dek">La realidad es una interfaz diseñada por alguien. El glitch es el momento en que se vuelve visible — y ya no podés dejar de rediseñarla.</div>
-      <div class="b-meta">9 min read</div>
-      <div class="b-tag">MANIFIESTO</div>
-    </a>
-    <a class="bcard" href="./manual-de-cocina-para-artistas-2026/">
-      <div class="b-num">003</div>
-      <div class="b-title">MANUAL ARTISTAS 2026</div>
-      <div class="b-dek">Cómo crear en la era del ruido, la velocidad y la máquina (El Renacimiento no vuelve: se reinicia)</div>
-      <div class="b-meta">8 min read</div>
-      <div class="b-tag">CREACIÓN</div>
-    </a>
-    <a class="bcard" href="./manual-de-cocina-para-vj/">
-      <div class="b-num">002</div>
-      <div class="b-title">MANUAL DE COCINA PARA VJ</div>
-      <div class="b-dek">Cómo preparar visuales en vivo sin incendiar el escenario</div>
-      <div class="b-meta">7 min read</div>
-      <div class="b-tag">VJ / WORKFLOW</div>
-    </a>
-    <a class="bcard" href="./aether-isf-infinito/">
-      <div class="b-num">001</div>
-      <div class="b-title">AETHER ISF INFINITO</div>
-      <div class="b-dek">En el mundo de las visuales en tiempo real, el shader dejó de ser solo código: pasó a ser lenguaje, instrumento y territorio creativo — la conciencia hecha pixel.</div>
-      <div class="b-meta">6 min read</div>
-      <div class="b-tag">SHADERS</div>
-    </a>
-    <a class="bcard" href="./luck-ra-ags-2022-visuales-en-tiempo-real/">
-      <div class="b-num">009</div>
-      <div class="b-title">LUCK RA – AGS 2022</div>
-      <div class="b-dek">Cómo se ve la filosofía cuando sale del texto y se sube a un escenario masivo: la crónica de uno de nuestros primeros shows híbridos a gran escala.</div>
-      <div class="b-meta">5 min read</div>
-      <div class="b-tag">SHOW REAL</div>
-    </a>
+<a class="hg-salto" href="#notas">Ir a las notas</a>
+<header class="hg-tira">
+  <a class="hg-marca" href="/">Human Glitche</a>
+  <nav aria-label="Principal">
+    <a href="/labs/">Labs</a>
+    <a href="/es/blog/" aria-current="page">Blog</a>
+    <a href="https://zeta.hg-vl.com/">Zeta</a>
+  </nav>
+</header>
+<main class="bwrap bidx" id="notas">
+  <h1 class="hg-titulo">Blog</h1>
+  <p class="intro">Dos cosas conviven acá: por qué existe Human Glitche y cómo se aplica eso a crear de verdad; y, aparte, las herramientas y el criterio técnico para hacerlo. Filosofía y stack, sin que uno disfrace al otro.</p>
+  <section class="bsec">
+    <h2>Filosofía &amp; práctica <small>de dónde viene esto y cómo se hace</small></h2>
+    <ul class="hg-notas">
+      <li><a href="./glosario-glitch/"><b>GLOSARIO GLITCH</b><span>Interfaz, glitch, cadena inevitable, los tres pilares — los términos propios del proyecto, definidos cortito y con links a donde se desarrollan a fondo.<small>4 min de lectura, REFERENCIA</small></span></a></li>
+      <li><a href="./mapa-del-ecosistema/"><b>EL MAPA DEL ECOSISTEMA</b><span>Human Glitche no es un proyecto, es un ecosistema en capas. El plano completo — qué existe hoy, qué se está construyendo y en qué orden.<small>7 min de lectura, ECOSISTEMA</small></span></a></li>
+      <li><a href="./los-tres-pilares/"><b>LOS TRES PILARES</b><span>Conciencia, Creación, Compartir — no como manifiesto abstracto, sino con ejemplos reales de cómo se ven cuando dejan de ser ideas y se vuelven trabajo.<small>6 min de lectura, FILOSOFÍA</small></span></a></li>
+      <li><a href="./por-que-compartimos-todo/"><b>POR QUÉ COMPARTIMOS TODO</b><span>Shaders gratis, manuales completos, código abierto. La lectura fácil es &quot;son buena onda&quot;. La real es más fría, más calculada — y más interesante.<small>6 min de lectura, FILOSOFÍA</small></span></a></li>
+      <li><a href="./bitacora-aether-isf/"><b>BITÁCORA: CÓMO SE HACE AETHER ISF</b><span>No el resultado: el proceso. El making-of real de la herramienta — decisiones, trabas y cambios de rumbo incluidos.<small>6 min de lectura, BITÁCORA</small></span></a></li>
+      <li><a href="./que-es-human-glitche/"><b>QUÉ ES HUMAN GLITCHE</b><span>La realidad es una interfaz diseñada por alguien. El glitch es el momento en que se vuelve visible — y ya no podés dejar de rediseñarla.<small>9 min de lectura, MANIFIESTO</small></span></a></li>
+      <li><a href="./manual-de-cocina-para-artistas-2026/"><b>MANUAL ARTISTAS 2026</b><span>Cómo crear en la era del ruido, la velocidad y la máquina (El Renacimiento no vuelve: se reinicia)<small>8 min de lectura, CREACIÓN</small></span></a></li>
+      <li><a href="./manual-de-cocina-para-vj/"><b>MANUAL DE COCINA PARA VJ</b><span>Cómo preparar visuales en vivo sin incendiar el escenario<small>7 min de lectura, VJ / WORKFLOW</small></span></a></li>
+      <li><a href="./aether-isf-infinito/"><b>AETHER ISF INFINITO</b><span>En el mundo de las visuales en tiempo real, el shader dejó de ser solo código: pasó a ser lenguaje, instrumento y territorio creativo — la conciencia hecha pixel.<small>6 min de lectura, SHADERS</small></span></a></li>
+      <li><a href="./luck-ra-ags-2022-visuales-en-tiempo-real/"><b>LUCK RA – AGS 2022</b><span>Cómo se ve la filosofía cuando sale del texto y se sube a un escenario masivo: la crónica de uno de nuestros primeros shows híbridos a gran escala.<small>5 min de lectura, SHOW REAL</small></span></a></li>
+    </ul>
+  </section>
+  <section class="bsec">
+    <h2>Recursos &amp; stack <small>herramientas, criterio de elección, primeros pasos</small></h2>
+    <ul class="hg-notas">
+      <li><a href="./elegi-tu-software/"><b>ELEGÍ TU SOFTWARE</b><span>La herramienta no define al humano — pero elegirla mal te puede frenar meses. Criterio práctico para armar tu stack de visuales en vivo.<small>5 min de lectura, SOFTWARE</small></span></a></li>
+      <li><a href="./elegi-tu-mac/"><b>ELEGÍ TU MAC</b><span>Qué hardware sostiene un workflow de visuales en tiempo real sin frenarte — y dónde no vale la pena gastar de más.<small>4 min de lectura, HARDWARE</small></span></a></li>
+      <li><a href="./muchas-apps/"><b>MUCHAS APPS</b><span>Mapa práctico del stack creativo — diseño, video, audio, 3D, VJ, IA — con criterio de cuándo usar cada cosa, no solo el listado.<small>5 min de lectura, TOOLS</small></span></a></li>
+      <li><a href="./primer-dia-de-resolume/"><b>PRIMER DÍA RESOLUME</b><span>Guía práctica para entender Resolume Arena desde cero — el primer paso técnico de muchos manuales que vienen.<small>5 min de lectura, TUTORIAL</small></span></a></li>
+    </ul>
+  </section>
+</main>
+<footer class="hg-pie">
+  <div>
+    <p><strong>Human Glitche</strong></p>
+    <p>La Plata, Argentina</p>
+    <p>34°55′S 57°57′O</p>
   </div>
-
-  <div class="bsec-label"><span>RECURSOS & STACK</span><span>herramientas, criterio de elección, primeros pasos</span></div>
-  <div class="bgrid">
-    <a class="bcard" href="./elegi-tu-software/">
-      <div class="b-num">005</div>
-      <div class="b-title">ELEGÍ TU SOFTWARE</div>
-      <div class="b-dek">La herramienta no define al humano — pero elegirla mal te puede frenar meses. Criterio práctico para armar tu stack de visuales en vivo.</div>
-      <div class="b-meta">5 min read</div>
-      <div class="b-tag">SOFTWARE</div>
-    </a>
-    <a class="bcard" href="./elegi-tu-mac/">
-      <div class="b-num">004</div>
-      <div class="b-title">ELEGÍ TU MAC</div>
-      <div class="b-dek">Qué hardware sostiene un workflow de visuales en tiempo real sin frenarte — y dónde no vale la pena gastar de más.</div>
-      <div class="b-meta">4 min read</div>
-      <div class="b-tag">HARDWARE</div>
-    </a>
-    <a class="bcard" href="./muchas-apps/">
-      <div class="b-num">007</div>
-      <div class="b-title">MUCHAS APPS</div>
-      <div class="b-dek">Mapa práctico del stack creativo — diseño, video, audio, 3D, VJ, IA — con criterio de cuándo usar cada cosa, no solo el listado.</div>
-      <div class="b-meta">5 min read</div>
-      <div class="b-tag">TOOLS</div>
-    </a>
-    <a class="bcard" href="./primer-dia-de-resolume/">
-      <div class="b-num">008</div>
-      <div class="b-title">PRIMER DÍA RESOLUME</div>
-      <div class="b-dek">Guía práctica para entender Resolume Arena desde cero — el primer paso técnico de muchos manuales que vienen.</div>
-      <div class="b-meta">5 min read</div>
-      <div class="b-tag">TUTORIAL</div>
-    </a>
+  <div>
+    <p><strong>Contacto</strong></p>
+    <p><a href="mailto:hola@hg-vl.com">hola@hg-vl.com</a></p>
+    <p><a href="https://www.instagram.com/human.zeta/">Instagram</a></p>
   </div>
-</div>
-<footer class="bfoot">
-  <span>© 2026 HUMAN GLITCHE — VISUAL LAB — BUENOS AIRES</span>
-  <a href="/#comunidad">COMUNIDAD →</a>
+  <div>
+    <p><strong>Comunidad</strong></p>
+    <p><a href="https://discord.gg/CgmxdSecHY">Discord</a></p>
+    <p><a href="https://www.youtube.com/@Human.Glitche">YouTube</a></p>
+    <p><a href="https://github.com/human-zeta">GitHub</a></p>
+  </div>
+  <div>
+    <p><strong>Legales</strong></p>
+    <p><a href="/privacidad.html">Privacidad</a></p>
+    <p><a href="/terminos.html">Términos</a></p>
+  </div>
 </footer>
 </body>
 </html>

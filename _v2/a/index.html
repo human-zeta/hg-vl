@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Human Glitche · propuesta A, Carta de ajuste</title>
+<!--
+  PROPUESTA A · «CARTA DE AJUSTE» (2026-12-01) — una de las dos caras para elegir.
+
+  La idea: lo primero que pone en pantalla cualquiera que proyecta es la carta
+  de barras. Acá la carta ES el índice: cada barra es una categoría del
+  compendio. Arriba, las siete del oficio de imagen (el orden clásico: blanco,
+  amarillo, cian, verde, magenta, rojo, azul); abajo, la tira corta con las
+  siete del trabajo (streaming, negocio, producción…).
+
+  Todo el contenido sale de /_v2/datos.js (herramientas/hgvl-v2/datos.mjs lo
+  genera desde labs/index.html y es/blog/). Acá no hay un nombre tipeado a mano.
+
+  Tipografías: Michroma (la letra de los frentes de los equipos de video) para
+  la marca y las cifras; Onest para leer.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --negro:#000; --blanco:#fff; --gris:#bfbfbf; --tenue:#8a8a8a; --linea:#2e2e2e;
+  --f-equipo:'Michroma','Eurostile',sans-serif;
+  --f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --borde:24px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--negro);color:var(--blanco);font:400 17px/1.55 var(--f);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blanco);outline-offset:3px}
+.salto{position:absolute;left:-9999px}
+.salto:focus{left:var(--borde);top:8px;z-index:20;background:var(--blanco);color:var(--negro);padding:8px 12px}
+
+/* ── La tira de arriba ── */
+.tira{display:flex;justify-content:space-between;align-items:center;gap:16px;height:54px;padding:0 var(--borde)}
+.marca{font:400 13px/1 var(--f-equipo);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.tira nav{display:flex;gap:28px}
+.tira nav a{text-decoration:none;font-weight:500;padding:6px 0}
+.tira nav a:hover{text-decoration:underline;text-underline-offset:5px}
+
+/* ── La carta ── */
+.carta{display:flex;flex-direction:column;min-height:calc(100svh - 54px)}
+.barras,.reversa{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.barras{flex:1;min-height:42vh}
+.reversa{height:13vh;min-height:84px}
+.barra{background:var(--c);color:var(--t);text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;padding:16px 14px 14px;min-width:0;position:relative}
+.barra .q{font:400 clamp(20px,2.7vw,42px)/1 var(--f-equipo)}
+.barra .n{font-weight:700;font-size:clamp(13px,1.2vw,18px);line-height:1.15;overflow-wrap:anywhere}
+.barra .s{display:block;font-weight:400;font-size:13px;line-height:1.3;opacity:.82;margin-top:3px}
+.reversa .barra{flex-direction:row;align-items:flex-end;gap:10px;padding:12px 14px}
+.reversa .barra .q{font-size:clamp(15px,1.5vw,22px);order:2;margin-left:auto}
+.reversa .barra .s{display:none}
+.barra::after{content:"";position:absolute;inset:auto 0 0 0;height:0;background:var(--t);transition:height .16s ease-out}
+.barra:hover::after,.barra:focus-visible::after,.barra[aria-current="true"]::after{height:8px}
+.barra:focus-visible{outline-offset:-6px;outline-color:var(--t)}
+
+/* La marca y el monitor, debajo de las barras */
+.ident{display:grid;grid-template-columns:minmax(300px,36%) 1fr;gap:40px;padding:30px var(--borde) 40px;align-items:start}
+.ident h1{margin:0;font:400 clamp(26px,3.5vw,54px)/1.04 var(--f-equipo);letter-spacing:.01em;text-transform:uppercase}
+.reloj{margin:14px 0 0;color:var(--gris);font-size:15px}
+.reloj time{font-variant-numeric:tabular-nums;color:var(--blanco)}
+.monitor{min-height:7.6em;max-width:68ch}
+.monitor p{margin:0}
+.monitor .m-lead{font-size:clamp(18px,1.55vw,23px);line-height:1.42}
+.monitor .m-sub{color:var(--gris);margin-top:10px}
+.monitor .m-cat{display:flex;align-items:baseline;gap:12px;font-weight:700;font-size:clamp(18px,1.55vw,23px)}
+.monitor .m-cat i{width:12px;height:22px;background:var(--c);flex:none;align-self:center}
+.monitor .m-cat small{font-weight:400;color:var(--gris);font-size:.8em}
+.monitor .m-apps{margin-top:10px;font:400 14px/1.75 var(--f-equipo);color:var(--gris)}
+
+/* La señal engancha: las barras entran de izquierda a derecha, una sola vez. */
+@media (prefers-reduced-motion:no-preference){
+  .barra{animation:engancha .42s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i)*38ms)}
+  @keyframes engancha{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+}
+
+/* ── Secciones ── */
+.seccion{padding:104px var(--borde) 0;max-width:1360px;margin:0 auto}
+.seccion > header{display:grid;grid-template-columns:1fr auto;gap:20px 40px;align-items:end;margin-bottom:28px}
+h2{margin:0;font:400 clamp(24px,3vw,42px)/1.1 var(--f-equipo)}
+.seccion > header p{margin:12px 0 0;color:var(--gris);max-width:58ch}
+
+.buscar{display:flex;flex-direction:column;gap:6px;min-width:min(380px,100%)}
+.buscar label{font-size:14px;color:var(--gris)}
+.buscar input{width:100%;background:var(--negro);color:var(--blanco);border:1px solid var(--blanco);border-radius:0;font:inherit;padding:12px 14px}
+.buscar input::placeholder{color:var(--tenue)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.chip{appearance:none;border:1px solid var(--linea);background:none;color:var(--blanco);font:500 14px/1 var(--f);padding:9px 12px 9px 10px;display:inline-flex;gap:9px;align-items:center;cursor:pointer;border-radius:0}
+.chip i{width:9px;height:17px;background:var(--c,var(--blanco))}
+.chip b{font-weight:400;color:var(--tenue)}
+.chip:hover{border-color:var(--blanco)}
+.chip[aria-pressed="true"]{background:var(--blanco);color:var(--negro);border-color:var(--blanco)}
+.chip[aria-pressed="true"] b{color:#444}
+
+.cuenta{color:var(--gris);font-size:15px;margin:0 0 6px}
+.lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));column-gap:36px}
+.lista li{border-top:1px solid var(--linea)}
+.lista a{display:grid;grid-template-columns:9px 1fr;gap:14px;padding:15px 0 16px;text-decoration:none;height:100%}
+.lista i{background:var(--c)}
+.lista b{display:block;font:400 14px/1.35 var(--f-equipo);letter-spacing:.02em}
+.lista span{display:block;color:var(--gris);font-size:15px;line-height:1.4;margin-top:3px}
+.lista a:hover b,.lista a:focus-visible b{text-decoration:underline;text-underline-offset:4px}
+.vacio{border-top:1px solid var(--linea);padding:22px 0;color:var(--gris);max-width:60ch}
+.todo{display:inline-block;margin-top:30px;background:var(--blanco);color:var(--negro);text-decoration:none;font-weight:700;padding:14px 20px}
+.todo:hover{background:#f2e600}
+
+.notas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));column-gap:48px}
+.notas li{border-top:1px solid var(--linea)}
+.notas a{display:block;padding:18px 0 20px;text-decoration:none}
+.notas b{display:block;font:400 15px/1.4 var(--f-equipo);letter-spacing:.02em}
+.notas span{display:block;color:var(--gris);font-size:15.5px;line-height:1.5;margin-top:6px;max-width:56ch}
+.notas a:hover b,.notas a:focus-visible b{text-decoration:underline;text-underline-offset:4px}
+
+.zeta{display:grid;grid-template-columns:minmax(260px,36%) 1fr;gap:40px;align-items:start;border-top:8px solid var(--blanco);padding-top:30px}
+.zeta h2{font-size:clamp(48px,8vw,120px);line-height:.95}
+.zeta p{margin:0 0 20px;font-size:clamp(18px,1.55vw,23px);line-height:1.42;max-width:52ch}
+
+footer{max-width:1360px;margin:120px auto 0;padding:28px var(--borde) 44px;border-top:1px solid var(--linea);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:26px 40px;color:var(--gris);font-size:15px}
+footer p{margin:0 0 6px}
+footer strong{color:var(--blanco);font-weight:500}
+footer a{text-underline-offset:4px}
+footer a:hover{color:var(--blanco)}
+
+/* ── Teléfono: la carta gira; cada barra es un renglón ── */
+@media (max-width:760px){
+  body{font-size:16px}
+  .tira nav{gap:20px}
+  .carta{min-height:0}
+  .barras,.reversa{grid-template-columns:1fr;height:auto;min-height:0}
+  .barra,.reversa .barra{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:0 var(--borde);min-height:52px}
+  .reversa .barra{min-height:46px}
+  .barra .q,.reversa .barra .q{order:2;font-size:18px;margin-left:auto}
+  .barra .n{font-size:16px}
+  .barra .s{display:none}
+  .barra::after{inset:0 auto 0 0;width:0;height:auto;transition:width .16s ease-out}
+  .barra:hover::after,.barra:focus-visible::after,.barra[aria-current="true"]::after{width:8px;height:auto}
+  @media (prefers-reduced-motion:no-preference){ @keyframes engancha{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}} }
+  .ident{grid-template-columns:1fr;gap:20px;padding-top:26px}
+  .monitor{min-height:0}
+  .seccion{padding-top:76px}
+  .seccion > header{grid-template-columns:1fr}
+  .zeta{grid-template-columns:1fr;gap:18px}
+  .notas{grid-template-columns:1fr}
+}
+
+/* El conmutador es andamio de la vista previa, no parte del diseño. */
+.prueba{position:fixed;right:12px;bottom:12px;z-index:50;display:flex;align-items:center;gap:6px;background:#fff;color:#000;border:1px solid #000;font:500 13px/1 system-ui,sans-serif;padding:6px 6px 6px 10px}
+.prueba a{text-decoration:none;padding:6px 9px;border:1px solid #000;white-space:nowrap}
+.prueba a[aria-current="page"]{background:#000;color:#fff}
+</style>
+</head>
+<body>
+<a class="salto" href="#compendio">Ir al compendio</a>
+
+<header class="tira">
+  <a class="marca" href="/_v2/a/">Human Glitche</a>
+  <nav aria-label="Principal">
+    <a href="/labs/">Labs</a>
+    <a href="/es/blog/">Blog</a>
+    <a href="https://zeta.hg-vl.com/">Zeta</a>
+  </nav>
+</header>
+
+<main>
+  <section class="carta" aria-label="Las categorías del compendio">
+    <div class="barras" id="barras"></div>
+    <div class="reversa" id="reversa"></div>
+    <div class="ident">
+      <div>
+        <h1>Human Glitche</h1>
+        <p class="reloj">La Plata, <time id="reloj">--:--:--</time></p>
+      </div>
+      <div class="monitor" id="monitor" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="seccion" id="compendio" aria-labelledby="t-compendio">
+    <header>
+      <div>
+        <h2 id="t-compendio">Compendio</h2>
+        <p id="bajada-compendio"></p>
+      </div>
+      <div class="buscar">
+        <label for="q">Buscar una herramienta</label>
+        <input id="q" type="search" placeholder="gif, rider, shader, factura…" autocomplete="off">
+      </div>
+    </header>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por categoría"></div>
+    <p class="cuenta" id="cuenta" aria-live="polite"></p>
+    <ul class="lista" id="lista"></ul>
+    <a class="todo" href="/labs/">Abrir el compendio completo</a>
+  </section>
+
+  <section class="seccion" id="blog" aria-labelledby="t-blog">
+    <header>
+      <div>
+        <h2 id="t-blog">Blog</h2>
+        <p>Las ideas de la casa y los manuales de oficio: qué software elegir, cómo se arma un show, cómo se hace un shader.</p>
+      </div>
+    </header>
+    <ul class="notas" id="notas"></ul>
+  </section>
+
+  <section class="seccion" id="zeta" aria-labelledby="t-zeta">
+    <div class="zeta">
+      <h2 id="t-zeta">Zeta</h2>
+      <div>
+        <p>Zeta, artista visual de La Plata. Visuales en vivo, mapping a gran escala y VFX con IA: Lollapalooza Argentina, Tomorrowland Brasil, Ultra Europe, Festival Marea.</p>
+        <a class="todo" style="margin-top:0" href="https://zeta.hg-vl.com/">Ver el trabajo de Zeta</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>
+    <p><strong>Human Glitche</strong></p>
+    <p>La Plata, Argentina</p>
+    <p>34°55′S 57°57′O</p>
+  </div>
+  <div>
+    <p><strong>Contacto</strong></p>
+    <p><a href="mailto:hola@hg-vl.com">hola@hg-vl.com</a></p>
+    <p><a href="https://www.instagram.com/human.zeta/">Instagram</a></p>
+  </div>
+  <div>
+    <p><strong>Comunidad</strong></p>
+    <p><a href="https://discord.gg/CgmxdSecHY">Discord</a></p>
+    <p><a href="https://www.youtube.com/@Human.Glitche">YouTube</a></p>
+    <p><a href="https://github.com/human-zeta">GitHub</a></p>
+  </div>
+  <div>
+    <p><strong>Legales</strong></p>
+    <p><a href="/privacidad.html">Privacidad</a></p>
+    <p><a href="/terminos.html">Términos</a></p>
+  </div>
+</footer>
+
+<div class="prueba" aria-label="Cambiar de propuesta (solo en la vista previa)">Propuesta
+  <a href="/_v2/a/" aria-current="page">A</a><a href="/_v2/b/">B</a><a href="/_v2/c/">C</a><a href="/_v2/c/?fondo=acido">C ácido</a>
+</div>
+
+<script src="/_v2/datos.js"></script>
+<script>
+(() => {
+  const { cats, apps, notas } = window.HG;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const llano = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const coma = (s) => String(s || '').replace(/\s*·\s*/g, ', ');
+
+  /* Color de barra y color de la letra encima, por categoría. Arriba, el orden
+     de la carta: blanco, amarillo, cian, verde, magenta, rojo, azul. Abajo, los
+     mismos tonos al revés y más bajos, como la tira corta de la carta. */
+  const COLOR = {
+    shaders: ['#ededed', '#000'], video: ['#f2e600', '#000'], imagen: ['#00d5e6', '#000'], audio: ['#22d957', '#000'],
+    color: ['#ea3fe6', '#000'], tipografia: ['#f4392f', '#000'], control: ['#2536ff', '#fff'],
+    streaming: ['#16229f', '#fff'], packaging: ['#9c1a14', '#fff'], negocio: ['#8c178c', '#fff'], produccion: ['#0c7c33', '#fff'],
+    vivo: ['#007a84', '#fff'], marca: ['#857d00', '#fff'], formacion: ['#6b6b6b', '#fff'],
+  };
+  const col = (id) => (COLOR[id] || ['#bfbfbf', '#000']);
+  const deCat = (id) => apps.filter((a) => a.cat === id);
+
+  /* ── La carta ── */
+  const barra = (c, i) => `<a class="barra" href="#compendio" data-cat="${c.id}" style="--c:${col(c.id)[0]};--t:${col(c.id)[1]};--i:${i}">
+      <span class="q" aria-hidden="true">${c.cuenta}</span>
+      <span class="n">${esc(c.nombre)}<span class="s">${esc(coma(c.sub))}</span></span>
+      <span class="salto"> , ${c.cuenta} ${c.cuenta === 1 ? 'herramienta' : 'herramientas'}</span>
+    </a>`;
+  $('barras').innerHTML = cats.slice(0, 7).map(barra).join('');
+  $('reversa').innerHTML = cats.slice(7).map((c, i) => barra(c, i + 7)).join('');
+
+  const monitor = $('monitor');
+  const reposo = () => {
+    monitor.innerHTML = `<p class="m-lead">Un laboratorio creativo para artistas visuales y de tiempo real. Herramientas libres, comunidad y oficio.</p>
+      <p class="m-sub">Cada barra es una categoría del compendio: ${apps.length} herramientas de navegador, gratis y sin registro.</p>`;
+  };
+  const mostrar = (id) => {
+    const c = cats.find((x) => x.id === id);
+    if (!c) return reposo();
+    monitor.innerHTML = `<p class="m-cat" style="--c:${col(id)[0]}"><i></i>${esc(c.nombre)} <small>${esc(coma(c.sub))}</small></p>
+      <p class="m-apps">${deCat(id).map((a) => esc(a.nombre)).join(' / ')}</p>`;
+  };
+  reposo();
+  for (const b of document.querySelectorAll('.barra')) {
+    b.addEventListener('pointerenter', () => mostrar(b.dataset.cat));
+    b.addEventListener('focus', () => mostrar(b.dataset.cat));
+    b.addEventListener('pointerleave', reposo);
+    b.addEventListener('blur', reposo);
+    b.addEventListener('click', () => { estado.cat = b.dataset.cat; estado.q = ''; $('q').value = ''; pintar(); });
+  }
+
+  /* ── El compendio ── */
+  const estado = { cat: 'destacadas', q: '' };
+  $('bajada-compendio').textContent = `${apps.length} herramientas de navegador: shaders, video, audio, streaming y show. Gratis, sin registro.`;
+  const chips = [{ id: 'destacadas', nombre: 'Destacadas', cuenta: apps.filter((a) => a.dest).length }, ...cats, { id: 'todas', nombre: 'Todas', cuenta: apps.length }];
+  $('chips').innerHTML = chips.map((c) => `<button class="chip" type="button" data-cat="${c.id}" ${COLOR[c.id] ? `style="--c:${col(c.id)[0]}"` : ''}>
+      ${COLOR[c.id] ? '<i></i>' : ''}${esc(c.nombre)} <b>${c.cuenta}</b></button>`).join('');
+  $('chips').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    estado.cat = b.dataset.cat; pintar();
+  });
+  $('q').addEventListener('input', (e) => { estado.q = e.target.value; pintar(); });
+
+  function pintar() {
+    const q = llano(estado.q.trim());
+    let lista = apps;
+    if (q) lista = apps.filter((a) => llano(`${a.nombre} ${a.tag} ${a.desc} ${(cats.find((c) => c.id === a.cat) || {}).nombre}`).includes(q));
+    else if (estado.cat === 'destacadas') lista = apps.filter((a) => a.dest);
+    else if (estado.cat !== 'todas') lista = deCat(estado.cat);
+    for (const b of document.querySelectorAll('.chip')) b.setAttribute('aria-pressed', String(!q && b.dataset.cat === estado.cat));
+    for (const b of document.querySelectorAll('.barra')) b.setAttribute('aria-current', String(!q && b.dataset.cat === estado.cat));
+    $('cuenta').textContent = q ? `${lista.length} de ${apps.length} para «${estado.q.trim()}»` : `${lista.length} de ${apps.length}`;
+    $('lista').innerHTML = lista.length
+      ? lista.map((a) => `<li><a href="${esc(a.href)}" style="--c:${col(a.cat)[0]}"><i></i><span><b>${esc(a.nombre)}</b><span>${esc(coma(a.tag) || a.desc)}</span></span></a></li>`).join('')
+      : `<li class="vacio" style="grid-column:1/-1">Ninguna herramienta coincide con «${esc(estado.q.trim())}». Probá con otra palabra, o abrí el compendio completo.</li>`;
+  }
+  pintar();
+
+  /* ── El blog ── */
+  // Los títulos van como los escribe el blog (en mayúsculas): pasarlos a minúsculas rompe VJ, ISF, Luck Ra.
+  $('notas').innerHTML = notas.map((n) => `<li><a href="${esc(n.href)}"><b>${esc(n.titulo)}</b>${n.desc ? `<span>${esc(n.desc)}</span>` : ''}</a></li>`).join('');
+
+  /* ── La hora de La Plata ── */
+  const hora = new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  const tic = () => { $('reloj').textContent = hora.format(new Date()); };
+  tic(); setInterval(tic, 1000);
+})();
+</script>
+</body>
+</html>

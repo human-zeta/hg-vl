@@ -51,7 +51,7 @@
     'factura-ar', 'marketing-proposal', 'brief', 'kit-lanzamiento',
     'guion-campana', 'registro-planos', 'storyboard', 'proyectos-av',
     'entrega', 'gigs', 'rider', 'cue-sheet', 'checklist-show', 'brand-kit',
-    'moodboard', 'calendario', 'compositor'
+    'moodboard', 'calendario', 'compositor', 'warp', 'academia'
   ];
 
   // "/forge/" "/forge/index.html" "/auditoria.html" -> "forge" / "auditoria"
@@ -121,9 +121,11 @@
       etiquetar(a, 'contacto-estudio', { desde: pagina });
       return;
     }
-    if (interno && /^\/labs\/?(index\.html)?$/.test(pagina)) {
+    // Desde el hub y, desde la versión 2 del sitio, también desde el cartel de la portada.
+    var enHub = /^\/labs\/?(index\.html)?$/.test(pagina), enPortada = /^\/(index\.html)?$/.test(pagina);
+    if (interno && (enHub || enPortada)) {
       var h = herramientaDe(url.pathname);
-      if (h) etiquetar(a, 'herramienta-click', { herramienta: h });
+      if (h) etiquetar(a, 'herramienta-click', { herramienta: h, desde: enHub ? 'lab' : 'portada' });
     }
   }, true);
 
@@ -139,6 +141,7 @@
     if (!h) return;
     var ref = document.referrer || '';
     var origen = /hg-vl\.com\/labs\/?(index\.html)?(\?|#|$)/.test(ref) ? 'lab'
+      : /hg-vl\.com\/(index\.html)?(\?|#|$)/.test(ref) ? 'portada'
       : /hg-vl\.com/.test(ref) ? 'sitio'
       : ref ? 'externo' : 'directo';
     track('herramienta-abierta', { herramienta: h, origen: origen });

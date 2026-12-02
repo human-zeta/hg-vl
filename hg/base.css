@@ -1,0 +1,94 @@
+/* HUMAN GLITCHE — la base compartida de la versión 2 (2026-12).
+ *
+ * La usan la portada (/), el compendio (/labs/), el blog (/es/blog/) y la 404.
+ * Las apps NO la cargan: cada una conserva su propia cara.
+ *
+ * El sistema, en tres renglones:
+ *   · Negro de fondo, blanco para leer. El verde ácido es la firma de la casa
+ *     (la ✦, la franja, los botones), no un color de categoría.
+ *   · Cada categoría del compendio tiene SU color (labs/apps.js): es el de su
+ *     barra y el que pinta sus herramientas. El color es la categoría.
+ *   · Big Shoulders Display para lo que se grita (nombres, títulos) y Onest
+ *     para lo que se lee.
+ *
+ * Cada página carga las fuentes:
+ *   https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Onest:wght@400;500;700&display=swap
+ */
+:root{
+  --negro:#000; --blanco:#fff; --acido:#b8ff00; --gris:#bfbfbf; --linea:#2e2e2e;
+  --f-cartel:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+  --f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --borde:24px; --ancho:1360px; --tira:56px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--negro);color:var(--blanco);font:400 17px/1.55 var(--f);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blanco);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Para lectores de pantalla y para saltar al contenido con el teclado. */
+.hg-salto{position:absolute;left:-9999px}
+a.hg-salto:focus{left:var(--borde);top:8px;z-index:30;background:var(--acido);color:var(--negro);padding:8px 12px}
+
+/* ── La tira de arriba ── */
+.hg-tira{display:flex;justify-content:space-between;align-items:center;gap:16px;height:var(--tira);padding:0 var(--borde)}
+.hg-marca{margin:0;font:900 24px/1 var(--f-cartel);text-transform:uppercase;letter-spacing:.03em;text-decoration:none}
+.hg-marca a{text-decoration:none}
+.hg-tira nav{display:flex;gap:28px}
+.hg-tira nav a{text-decoration:none;font-weight:500;padding:6px 0}
+.hg-tira nav a:hover,.hg-tira nav a[aria-current="page"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.hg-tira nav a[aria-current="page"]{text-decoration-color:var(--acido)}
+
+/* ── Las barras: una por categoría, en el orden de la carta de ajuste ── */
+.hg-barras{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));height:clamp(118px,18vh,180px)}
+.hg-barra{appearance:none;border:0;border-radius:0;margin:0;cursor:pointer;background:var(--c);color:var(--t);font:inherit;text-align:left;display:flex;flex-direction:column;justify-content:space-between;padding:12px 10px 13px;min-width:0;position:relative}
+.hg-barra .q{font:900 clamp(24px,2.3vw,38px)/.86 var(--f-cartel)}
+.hg-barra .n{font-weight:700;font-size:13px;line-height:1.16;overflow-wrap:anywhere}
+.hg-barra::after{content:"";position:absolute;inset:auto 0 0 0;height:0;background:var(--t);transition:height .14s ease-out}
+.hg-barra:hover::after,.hg-barra:focus-visible::after,.hg-barra.viva::after{height:6px}
+.hg-barra[aria-pressed="true"]::after{height:12px}
+.hg-barra:focus-visible{outline-color:var(--t);outline-offset:-6px}
+.hg-barras.bajas{height:clamp(96px,13vh,132px)}
+
+/* ── Piezas sueltas ── */
+.hg-boton{display:inline-block;background:var(--acido);color:var(--negro);text-decoration:none;font-weight:700;padding:14px 20px;border:0;border-radius:0;cursor:pointer;font-family:var(--f);font-size:inherit}
+.hg-boton:hover{background:var(--blanco)}
+.hg-franja{background:var(--acido);color:var(--negro);margin:0;padding:17px var(--borde);list-style:none;display:flex;flex-wrap:wrap;justify-content:center;font:800 clamp(19px,2.3vw,34px)/1.15 var(--f-cartel);text-transform:uppercase;letter-spacing:.02em}
+.hg-franja li:not(:last-child)::after{content:"✦";font-family:var(--f);font-size:.45em;margin:0 1em;vertical-align:.25em}
+.hg-ancho{max-width:var(--ancho);margin:0 auto;padding-left:var(--borde);padding-right:var(--borde)}
+.hg-titulo{margin:0;font:900 clamp(42px,6vw,96px)/.9 var(--f-cartel);text-transform:uppercase}
+
+/* Una fila por nota: el título grita, la bajada se lee. La usan la portada y el índice del blog. */
+.hg-notas{list-style:none;margin:0;padding:0;border-bottom:2px solid var(--blanco)}
+.hg-notas li{border-top:2px solid var(--blanco)}
+.hg-notas a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:10px 40px;align-items:baseline;padding:16px 10px 18px;text-decoration:none}
+.hg-notas b{font:800 clamp(24px,2.5vw,36px)/1 var(--f-cartel);text-transform:uppercase;letter-spacing:.01em}
+.hg-notas span{font-size:16.5px;line-height:1.45;max-width:58ch;color:var(--gris)}
+.hg-notas small{display:block;margin-top:6px;font-size:14px;color:var(--gris)}
+.hg-notas a:hover,.hg-notas a:focus-visible{background:var(--acido);color:var(--negro)}
+.hg-notas a:hover span,.hg-notas a:focus-visible span,.hg-notas a:hover small,.hg-notas a:focus-visible small{color:var(--negro)}
+
+/* ── El pie ── */
+.hg-pie{max-width:var(--ancho);margin:0 auto;padding:28px var(--borde) 46px;border-top:3px solid var(--acido);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:26px 40px;color:var(--gris);font-size:15.5px}
+.hg-pie p{margin:0 0 6px}
+.hg-pie strong{color:var(--blanco);font-weight:700}
+.hg-pie a{text-underline-offset:4px}
+.hg-pie a:hover{color:var(--acido)}
+
+/* Pantallas medianas: las 14 barras en dos filas de siete, como la carta. */
+@media (max-width:1180px){
+  .hg-barras,.hg-barras.bajas{grid-template-columns:repeat(7,minmax(0,1fr));height:auto}
+  .hg-barra{min-height:86px}
+}
+/* Teléfono: las barras son una fila que se desliza; la que asoma cortada avisa que hay más. */
+@media (max-width:760px){
+  body{font-size:16px}
+  .hg-tira nav{gap:18px}
+  .hg-marca{font-size:21px}
+  .hg-barras,.hg-barras.bajas{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;height:88px}
+  .hg-barras::-webkit-scrollbar{display:none}
+  .hg-barra{flex:0 0 106px;min-height:0;scroll-snap-align:start;padding:10px 10px 12px}
+  .hg-barra .q{font-size:26px}
+  .hg-notas a{grid-template-columns:1fr;padding:14px 4px 16px}
+}
