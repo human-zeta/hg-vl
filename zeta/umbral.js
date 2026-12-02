@@ -13,12 +13,17 @@
    clic en el vacío = onda. Mientras el video del hero tapa la pantalla no se dibuja nada, y el
    ensamblado arranca la primera vez que el plano asoma. Movimiento reducido = plano quieto
    (las partículas se dibujan en su formación, sin simular). El botón «UMBRAL» lo apaga y lo recuerda. */
+/* v3 (2026-12-01) — ver herramientas/hgvl-v2/zeta/umbral_v3.py en el vault:
+   · la portada ES el shader: la cámara arranca metida en el Z y se aleja al bajar (uHero);
+   · el frente del Z proyecta el loop de piezas (media/hero.mp4) y los cantos siguen iridiscentes;
+   · posproceso: estelas, resplandor en dos escalas, dispersión cromática (crece con el scroll), tono, viñeta, grano;
+   · paleta propia: sin el ácido ni el rojo de Human Glitche. */
 (()=>{'use strict';
 const BIN=new URL('z.bin',(document.currentScript&&document.currentScript.src)||location.href).href;
 const cv=document.createElement('canvas');cv.id='umbral';cv.setAttribute('aria-hidden','true');
 document.body.prepend(cv);
 const gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,premultipliedAlpha:false});
-if(!gl||!gl.getExtension('EXT_color_buffer_float')){cv.remove();return;}
+if(!gl||!gl.getExtension('EXT_color_buffer_float')){cv.remove();document.documentElement.classList.add('sin-umbral');return;}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const MOVIL=matchMedia('(pointer:coarse)').matches||innerWidth<760;
 const btn=document.createElement('button');btn.id='umbral-btn';btn.type='button';document.body.append(btn);
@@ -26,6 +31,7 @@ const btn=document.createElement('button');btn.id='umbral-btn';btn.type='button'
 function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);
  if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;}
 function prog(v,f){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));
+ gl.bindAttribLocation(p,0,'a');
  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;}
 
 const NOISE=`
@@ -101,7 +107,7 @@ precision highp float;
 in float aIndex;
 out vec3 vCol;out float vDisp;out float vSoft;out float vSpark;
 uniform sampler2D uPos,uAttr,uHomeA,uHomeB,uHomeC;uniform vec2 uTexSize;
-uniform float uAspect,uDPR,uTime,uIntro,uStatic,uPhase,uVelo,uLane,uW;uniform vec2 uPar;
+uniform float uAspect,uDPR,uTime,uIntro,uStatic,uPhase,uVelo,uLane,uW,uHero;uniform vec2 uPar,uZc,uHoff;
 ${HOME}
 void main(){
  vec2 t=(vec2(mod(aIndex,uTexSize.x),floor(aIndex/uTexSize.x))+0.5)/uTexSize;
@@ -112,10 +118,12 @@ void main(){
  float z=clamp(p.z,0.0,1.0);
  float persp=1.0/(1.0+z*0.85);
  vec2 cam=uPar*(z-0.35)*0.16;
- vec2 sp=(p.xy+cam)*persp; sp.x/=uAspect;
+ // la portada es un acercamiento al Z: la cámara entra y, al bajar, se aleja
+ vec2 q=(p.xy+cam-uZc)*(1.0+uHero*0.55)+uZc+uHoff*uHero;
+ vec2 sp=q*persp; sp.x/=uAspect;
  gl_Position=vec4(sp*0.93,0.,1.);
  float near=1.0-z;
- gl_PointSize=uDPR*at.r*mix(1.1,4.6,near)*persp*(1.0+vDisp*0.7);
+ gl_PointSize=uDPR*at.r*mix(1.1,4.6,near)*persp*(1.0+vDisp*0.7)*(1.0+uHero*0.35);
  vSoft=mix(0.15,0.85,near*step(3.0,at.r));
  float hue=fract(at.g+uTime*0.012);
  vec3 c;
@@ -127,9 +135,9 @@ void main(){
    if(hue<0.30)      c=mix(vec3(0.04,0.30,0.45),vec3(0.20,0.80,0.95),hue/0.30);
    else if(hue<0.55) c=mix(vec3(0.10,0.45,0.25),vec3(0.45,0.95,0.50),(hue-0.30)/0.25);
    else if(hue<0.88) c=mix(vec3(0.32,0.22,0.75),vec3(0.62,0.48,1.0),(hue-0.55)/0.33);
-   else              c=mix(vec3(0.55,0.80,0.10),vec3(0.72,1.0,0.0),(hue-0.88)/0.12);   // ácido #b8ff00
+   else              c=mix(vec3(0.62,0.16,0.58),vec3(1.0,0.42,0.86),(hue-0.88)/0.12);   // magenta (v3: antes, el ácido de HG)
    float ch=fract(at.a*31.0);
-   if(ch>0.988) c=vec3(1.0,0.18,0.33);                            // rojo glitch #ff2d55
+   if(ch>0.988) c=vec3(1.0,0.96,0.90);                            // chispa blanca (v3: antes, el rojo de HG)
  }
  float band=smoothstep(0.20,0.0,abs((p.y*0.5+0.5)-fract(uTime*0.045)));
  float beat=smoothstep(0.7,0.0,length(p.xy))*(0.5+0.5*sin(uTime*0.9));
@@ -165,8 +173,9 @@ const MESH_VS=`#version 300 es
 precision highp float;
 in vec3 aP;in vec3 aN;
 uniform mat3 uRot;uniform float uAspect,uScale;uniform vec2 uPar,uZ;
-out vec3 vN;out vec3 vP;
+out vec3 vN;out vec3 vP;out vec3 vO;
 void main(){
+ vO=aP;
  vec3 p=uRot*aP*uScale;
  vN=uRot*aN;
  vP=p;
@@ -178,8 +187,8 @@ void main(){
 }`;
 const MESH_FS=`#version 300 es
 precision highp float;
-in vec3 vN;in vec3 vP;out vec4 o;
-uniform float uTime,uIntro,uFade;
+in vec3 vN;in vec3 vP;in vec3 vO;out vec4 o;
+uniform float uTime,uIntro,uFade,uVidOn;uniform sampler2D uVid;uniform vec2 uVidK;
 vec3 pal(float t){return 0.5+0.5*cos(6.2832*(t+vec3(0.0,0.33,0.67)));}
 void main(){
  vec3 N=normalize(vN);
@@ -192,12 +201,42 @@ void main(){
  float spec=pow(max(dot(reflect(-L,N),V),0.0),42.0);
  vec3 c=film*(0.34+fres*2.3)+vec3(0.9,0.95,1.0)*spec*1.1;
  float a=(0.10+fres*0.62)*uIntro*uFade;
+ // v3: el frente proyecta la pieza, plana; los cantos conservan la película
+ vec3 vid=texture(uVid,vec2(0.5+vO.x*uVidK.x,0.5-vO.y*uVidK.y)).rgb;
+ float frente=smoothstep(0.25,0.75,ndv)*uVidOn;
+ c=mix(c,vid*1.55+film*fres*1.4+vec3(0.9,0.95,1.0)*spec*0.6,frente);
+ a=mix(a,0.94*uIntro*uFade,frente);
  o=vec4(c*a,a);
 }`;
 
-let simP,drawP,meshP;
-try{simP=prog(QUAD_VS,SIM_FS);drawP=prog(DRAW_VS,DRAW_FS);meshP=prog(MESH_VS,MESH_FS);}
-catch(e){console.warn('UMBRAL:',e);cv.remove();btn.remove();return;}
+// ════════ v3 · posproceso: la escena va a una textura y de ahí salen la estela, el resplandor y la dispersión ════════
+const TRAIL_FS=`#version 300 es
+precision highp float;in vec2 uv;out vec4 o;uniform sampler2D uScene,uPrev;uniform float uDecay;
+void main(){o=vec4(max(texture(uScene,uv).rgb,texture(uPrev,uv).rgb*uDecay),1.0);}`;
+const BLUR_FS=`#version 300 es
+precision highp float;in vec2 uv;out vec4 o;uniform sampler2D uTex;uniform vec2 uDir;uniform float uUmbral;
+vec3 t(vec2 d){return max(texture(uTex,uv+d).rgb-uUmbral,0.0);}
+void main(){vec3 c=t(vec2(0.0))*0.227027;
+ c+=(t(uDir*1.3846)+t(-uDir*1.3846))*0.316216;c+=(t(uDir*3.2308)+t(-uDir*3.2308))*0.070270;o=vec4(c,1.0);}`;
+const POST_FS=`#version 300 es
+precision highp float;in vec2 uv;out vec4 o;
+uniform sampler2D uScene,uTrail,uBloom;uniform float uTime,uDisp;
+void main(){
+ vec2 c=uv-0.5;float r2=dot(c,c);
+ vec2 d=c*(0.004+uDisp)*(0.35+r2*2.4);                 // dispersión: crece hacia los bordes y con el scroll
+ vec3 s=vec3(texture(uScene,uv+d).r,texture(uScene,uv).g,texture(uScene,uv-d).b);
+ vec3 t=vec3(texture(uTrail,uv+d*1.6).r,texture(uTrail,uv).g,texture(uTrail,uv-d*1.6).b);
+ vec3 col=s+t*0.42+texture(uBloom,uv).rgb*0.95;
+ col=1.0-exp(-col*1.3);                                // tono: comprime los blancos
+ col*=1.0-r2*0.5;                                      // viñeta
+ col+=(fract(sin(dot(gl_FragCoord.xy+uTime*61.0,vec2(12.9898,78.233)))*43758.5453)-0.5)*0.016;   // grano
+ o=vec4(max(col,0.0),1.0);
+}`;
+
+let simP,drawP,meshP,trailP,blurP,postP;
+try{simP=prog(QUAD_VS,SIM_FS);drawP=prog(DRAW_VS,DRAW_FS);meshP=prog(MESH_VS,MESH_FS);
+ trailP=prog(QUAD_VS,TRAIL_FS);blurP=prog(QUAD_VS,BLUR_FS);postP=prog(QUAD_VS,POST_FS);}
+catch(e){console.warn('UMBRAL:',e);cv.remove();btn.remove();document.documentElement.classList.add('sin-umbral');return;}
 const quad=gl.createVertexArray();gl.bindVertexArray(quad);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
 gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
@@ -222,6 +261,19 @@ fetch(BIN).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})
  if(reduced.matches)pedir();
 }).catch(e=>console.warn('UMBRAL: sin logo Z —',e.message));
 
+// ════════ v3 · la pieza que proyecta el Z (con ahorro de datos o movimiento reducido, no se pide) ════════
+const vidTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,vidTex);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+let vid=null, vidOk=false;
+if(!reduced.matches&&!(navigator.connection||{}).saveData){
+ vid=document.createElement('video');vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload='auto';
+ vid.src=new URL(MOVIL?'media/hero-movil.mp4':'media/hero.mp4',BIN).href;
+ const p=vid.play();if(p&&p.catch)p.catch(()=>{});
+}
+const VIDK=MOVIL?[0.5,0.28125]:[0.28125,0.5];                    // qué recorte del cuadro cae sobre el frente del Z
+
 // ════════ las tres formaciones (el layout se arma con el viewport de entrada) ════════
 const TW=512, TH=MOVIL?128:256, COUNT=TW*TH;
 const homeA=new Float32Array(COUNT*4), homeB=new Float32Array(COUNT*4), homeC=new Float32Array(COUNT*4),
@@ -230,7 +282,8 @@ const rnd=Math.random, gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();
 const clamp01=v=>Math.min(0.98,Math.max(0.02,v));
 const ASP0=innerWidth/innerHeight, VW=ASP0/0.93, RETRATO=ASP0<0.9;
 const ZC=[0,RETRATO?0.10:0.06];                                  // centro del Z
-const LANE0=Math.min(1040,innerWidth)/2-24;                      // media columna de lectura en px
+const HOFF=RETRATO?[0,0.45]:[Math.min(0.66,VW*0.36),0.04];        // v3: corrimiento del Z en la portada (apaisado: a la derecha; teléfono: arriba)
+const LANE0=Math.min(1200,innerWidth)/2-24;                      // media columna de lectura en px
 const laneN=Math.min(0.97,LANE0/(innerWidth/2));                 // …en NDC
 const xDesdeNDC=(n,z)=>n*ASP0/0.93*(1+z*0.85);                  // NDC → mundo, a profundidad z
 let k=0;
@@ -314,7 +367,7 @@ function objetivo(){
   if(c<=b.y){const t=(c-a.y)/Math.max(1,b.y-a.y), e=t*t*(3-2*t);return {f:a.f+(b.f-a.f)*e,v:a.v+(b.v-a.v)*e};}}
  return pts[pts.length-1];
 }
-const asoma=()=>!hero||hero.getBoundingClientRect().bottom<innerHeight-1;   // ¿el video del hero deja ver algo?
+const asoma=()=>true;                                           // v3: la portada ya no tiene un video que tape; el plano se ve siempre
 
 // ════════ loop ════════
 const U=n=>gl.getUniformLocation(simP,n), D=n=>gl.getUniformLocation(drawP,n), M=n=>gl.getUniformLocation(meshP,n);
@@ -323,8 +376,39 @@ let cur=0, aspect=1, last=0, reloj=0, intro0=-1, raf=0;
 const mouse={x:9,y:9,f:0}, par={x:0,y:0,tx:0,ty:0};
 let shock={x:0,y:0,t:-9,w:0};
 let fase=-1, velo=0, spin=0, sS=0, medidos=0, sumaDt=0;
+let heroS=scrollY<innerHeight*0.4?1:0, heroE=heroS;               // v3: cuánto de portada queda (1 arriba → 0)
+let RT=null, tr=0;                                               // v3: texturas del posproceso
 let on=true;try{if(localStorage.getItem('zeta-umbral')==='0')on=false}catch(e){}
-function resize(){cv.width=Math.round(innerWidth*DPR);cv.height=Math.round(innerHeight*DPR);aspect=cv.width/cv.height;}
+function rt(w,h){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ return {t,f,w,h};}
+function resize(){cv.width=Math.round(innerWidth*DPR);cv.height=Math.round(innerHeight*DPR);aspect=cv.width/cv.height;
+ if(RT)[RT.scene,...RT.trail,...RT.bloom].forEach(o=>{gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f);});
+ const w=cv.width,h=cv.height,m=x=>Math.max(2,x>>1),c=x=>Math.max(2,x>>2);
+ RT={scene:rt(w,h),trail:[rt(m(w),m(h)),rt(m(w),m(h))],bloom:[rt(c(w),c(h)),rt(c(w),c(h))]};tr=0;}
+// v3 · un pase a pantalla completa hacia `destino` (null = la pantalla)
+function pase(p,destino,w,h){gl.bindFramebuffer(gl.FRAMEBUFFER,destino);gl.viewport(0,0,w,h);gl.useProgram(p);gl.bindVertexArray(quad);}
+function tex(p,n,u,t){gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(gl.getUniformLocation(p,n),u);}
+function post(time,spinF,quieto){
+ const L=(p,n)=>gl.getUniformLocation(p,n), a=RT.trail[tr], b=RT.trail[1-tr], B=RT.bloom;
+ // la estela: lo de este cuadro o lo que quedaba, lo que brille más
+ pase(trailP,b.f,b.w,b.h);tex(trailP,'uScene',0,RT.scene.t);tex(trailP,'uPrev',1,a.t);
+ gl.uniform1f(L(trailP,'uDecay'),quieto?0:0.9);gl.drawArrays(gl.TRIANGLES,0,3);tr=1-tr;
+ // el resplandor: dos vueltas de desenfoque, la segunda más abierta
+ const vuelta=(dst,src,dx,dy,um)=>{pase(blurP,dst.f,dst.w,dst.h);tex(blurP,'uTex',0,src);
+  gl.uniform2f(L(blurP,'uDir'),dx,dy);gl.uniform1f(L(blurP,'uUmbral'),um);gl.drawArrays(gl.TRIANGLES,0,3);};
+ vuelta(B[0],b.t,1/B[0].w,0,0.2);vuelta(B[1],B[0].t,0,1/B[1].h,0);
+ vuelta(B[0],B[1].t,2.4/B[0].w,0,0);vuelta(B[1],B[0].t,0,2.4/B[1].h,0);
+ // a pantalla
+ pase(postP,null,cv.width,cv.height);gl.drawBuffers([gl.BACK]);
+ tex(postP,'uScene',0,RT.scene.t);tex(postP,'uTrail',1,b.t);tex(postP,'uBloom',2,B[1].t);
+ gl.uniform1f(L(postP,'uTime'),time);gl.uniform1f(L(postP,'uDisp'),Math.min(0.022,Math.abs(spinF)*0.007));
+ gl.drawArrays(gl.TRIANGLES,0,3);
+}
 function scrollProg(){const sc=document.scrollingElement, m=sc.scrollHeight-innerHeight;return m>0?scrollY/m:0;}
 function rotM(yaw,pitch){
  const cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pitch),sx=Math.sin(pitch);
@@ -347,6 +431,8 @@ function frame(dtR){
  sS=quieto?sRaw:sS+(sRaw-sS)*0.07;
  spin=spin*0.9+((sS-sPrev)/Math.max(dt,1e-3))*0.1;
  const spinF=quieto?0:Math.max(-3,Math.min(3,spin*22));
+ const hT=Math.max(0,Math.min(1,1-scrollY/(innerHeight*0.85)));       // v3: 1 arriba de todo, 0 al pasar la portada
+ heroS=quieto?hT:heroS+(hT-heroS)*0.08; heroE=heroS*heroS*(3-2*heroS);
  const sAge=time-shock.t;
  if(!quieto){
   gl.useProgram(simP);gl.bindVertexArray(quad);
@@ -364,8 +450,8 @@ function frame(dtR){
   gl.uniform4f(U('uShock'),shock.x,shock.y,Math.max(0,sAge),shock.w*Math.exp(-sAge*1.8));
   gl.drawArrays(gl.TRIANGLES,0,3);cur=1-cur;
  }
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.drawBuffers([gl.BACK]);gl.viewport(0,0,cv.width,cv.height);
- gl.clearColor(0.02,0.02,0.024,1);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,RT.scene.f);gl.viewport(0,0,cv.width,cv.height);   // v3: a textura; a pantalla va en post()
+ gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
  gl.useProgram(drawP);gl.bindVertexArray(drawVAO);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,posTex[cur]);gl.uniform1i(D('uPos'),0);
@@ -376,19 +462,30 @@ function frame(dtR){
  gl.uniform2f(D('uTexSize'),TW,TH);gl.uniform1f(D('uAspect'),aspect);gl.uniform1f(D('uDPR'),DPR);
  gl.uniform1f(D('uTime'),time);gl.uniform1f(D('uIntro'),introE);gl.uniform2f(D('uPar'),par.x,par.y);
  gl.uniform1f(D('uStatic'),quieto?1:0);gl.uniform1f(D('uPhase'),fase);gl.uniform1f(D('uVelo'),velo);
- gl.uniform1f(D('uLane'),(Math.min(1040,innerWidth)/2-24)*DPR);gl.uniform1f(D('uW'),cv.width);
+ gl.uniform1f(D('uLane'),(Math.min(1200,innerWidth)/2-24)*DPR);gl.uniform1f(D('uW'),cv.width);
+ gl.uniform1f(D('uHero'),heroE);gl.uniform2f(D('uZc'),ZC[0],ZC[1]);gl.uniform2f(D('uHoff'),HOFF[0],HOFF[1]);
  gl.drawArrays(gl.POINTS,0,COUNT);
  if(mesh){                                                       // el Z gira 360° con el recorrido de la página
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.useProgram(meshP);gl.bindVertexArray(mesh.vao);
   gl.uniformMatrix3fv(M('uRot'),false,rotM(sS*6.2832+time*0.06,0.16+Math.sin(time*0.18)*0.10));
-  gl.uniform1f(M('uAspect'),aspect);gl.uniform1f(M('uScale'),0.36*Math.min(1,VW/0.7));
-  gl.uniform2f(M('uPar'),par.x,par.y);gl.uniform2f(M('uZ'),ZC[0],ZC[1]);
+  gl.uniform1f(M('uAspect'),aspect);gl.uniform1f(M('uScale'),0.36*Math.min(1,VW/0.7)*(1+heroE*0.55));
+  gl.uniform2f(M('uPar'),par.x,par.y);gl.uniform2f(M('uZ'),ZC[0]+heroE*HOFF[0],ZC[1]+heroE*HOFF[1]);
+  if(vid&&vid.readyState>=2){                                     // v3: el cuadro de la pieza, a la textura del Z
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,vidTex);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,vid);vidOk=true;
+  }
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,vidTex);gl.uniform1i(M('uVid'),0);
+  gl.uniform2f(M('uVidK'),VIDK[0],VIDK[1]);gl.uniform1f(M('uVidOn'),vidOk?0.3+0.7*heroE:0);
   gl.uniform1f(M('uTime'),time);gl.uniform1f(M('uIntro'),introE);
-  gl.uniform1f(M('uFade'),(0.55+0.45*Math.min(1,Math.max(0,fase)))*(1-velo*0.55));
+  const fade0=(0.55+0.45*Math.min(1,Math.max(0,fase)))*(1-velo*0.55);
+  gl.uniform1f(M('uFade'),fade0+(1-fade0)*heroE);                 // v3: en la portada, el Z a pleno
+  gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);                   // v3: sin búfer de profundidad, las caras de atrás no se dibujan
   gl.drawElements(gl.TRIANGLES,mesh.count,mesh.type,0);
+  gl.disable(gl.CULL_FACE);
  }
  gl.disable(gl.BLEND);
+ post(time,spinF,quieto);
  mouse.f*=0.9;
 }
 function loop(now){
@@ -403,6 +500,7 @@ function pedir(){ if(on&&!raf&&reduced.matches&&asoma()) raf=requestAnimationFra
 function sync(){
  cancelAnimationFrame(raf);raf=0;
  cv.style.visibility=on?'visible':'hidden';
+ document.documentElement.classList.toggle('sin-umbral',!on);
  btn.textContent=on?'UMBRAL · ON':'UMBRAL · OFF';btn.setAttribute('aria-pressed',String(on));
  btn.title=on?'Apagar el fondo UMBRAL':'Prender el fondo UMBRAL';
  if(!on)return;
@@ -418,7 +516,8 @@ addEventListener('scroll',pedir,{passive:true});
 // ════════ input: la materia esquiva el puntero; clic en el vacío = onda ════════
 function toWorld(cx,cy){
  const nx=cx/innerWidth*2-1, ny=1-cy/innerHeight*2;
- mouse.x=nx*aspect/0.93; mouse.y=ny/0.93;
+ const kh=1+heroE*0.55;                                          // v3: deshacer el acercamiento de la portada
+ mouse.x=(nx*aspect/0.93-ZC[0]-heroE*HOFF[0])/kh+ZC[0]; mouse.y=(ny/0.93-ZC[1]-heroE*HOFF[1])/kh+ZC[1];
  par.tx=nx; par.ty=ny;
 }
 addEventListener('pointermove',e=>{ if(e.pointerType==='touch')return; toWorld(e.clientX,e.clientY); mouse.f=1.0; },{passive:true});
