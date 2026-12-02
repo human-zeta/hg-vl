@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZETA SHADERS — creador de shaders · Human Glitche</title>
+<meta name="description" content="Creá shaders por cuatro caminos que terminan en el mismo lugar: una forja de 46 familias, un editor de código que entiende Shadertoy, un modelo de IA y una biblioteca para empezar. Audio reactivo, video en loop y salida para VDMX, Resolume, Shadertoy y la web.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://www.hg-vl.com/zeta-shaders/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.hg-vl.com/zeta-shaders/">
+<meta property="og:title" content="ZETA SHADERS — creador de shaders">
+<meta property="og:description" content="Forja de 46 familias, editor que entiende Shadertoy, IA y biblioteca: cuatro caminos al mismo shader. Sale para VDMX, Resolume, Shadertoy y la web.">
+<meta property="og:image" content="https://www.hg-vl.com/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --panel:rgba(3,3,6,.84); --linea:rgba(255,255,255,.11); --linea2:rgba(255,255,255,.24);
+  --texto:#f3f2f7; --gris:#bdbccb; --tenue:#85859a;
+  --acento:#9e7aff; --mal:#ff5470; --bien:#74f7ad;
+  --f:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-marca:'Michroma','Eurostile',sans-serif;
+  --f-codigo:'Martian Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --barra:46px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--texto);font:400 13px/1.45 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none !important}
+:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--acento) 45%,transparent)}
+
+#lienzo{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+
+/* ── barra de arriba ── */
+#barra{position:fixed;inset:0 0 auto 0;height:var(--barra);z-index:20;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;
+  background:linear-gradient(#000c,#0000);}
+.marca{font-family:var(--f-marca);font-size:13px;letter-spacing:.04em;white-space:nowrap;color:var(--texto);text-decoration:none}
+.marca b{font-weight:400;color:var(--acento);transition:color .8s}
+#nombre{min-width:0;width:clamp(120px,22vw,300px);background:transparent;border:0;border-bottom:1px solid transparent;padding:3px 2px;color:var(--gris);
+  text-transform:lowercase;font-size:13px}
+#nombre:hover{border-bottom-color:var(--linea2)}
+#nombre:focus{outline:0;border-bottom-color:var(--acento);color:var(--texto)}
+#estado{font-size:12px;color:var(--tenue);white-space:nowrap;background:none;border:0;padding:4px 6px}
+#estado::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--bien);margin-right:7px;vertical-align:1px}
+#estado.mal{color:var(--mal)}
+#estado.mal::before{background:var(--mal)}
+.hueco{flex:1}
+.mini-b{background:transparent;border:1px solid transparent;border-radius:4px;padding:5px 9px;color:var(--gris);font-size:12px;white-space:nowrap}
+.mini-b:hover{border-color:var(--linea2);color:var(--texto)}
+.mini-b[aria-pressed=true]{border-color:var(--acento);color:var(--acento)}
+#barra select{background:transparent;border:1px solid transparent;border-radius:4px;padding:5px 4px;color:var(--gris);font-size:12px}
+#barra select:hover{border-color:var(--linea2)}
+#barra select option{background:#0b0b10}
+#fps{font:400 10.5px/1 var(--f-codigo);font-stretch:80%;color:var(--tenue);min-width:118px;text-align:right;white-space:nowrap}
+.a-labs{color:var(--gris);text-decoration:none;font-size:12px;padding:5px 8px;border:1px solid var(--linea);border-radius:4px;white-space:nowrap}
+.a-labs:hover{color:var(--texto);border-color:var(--linea2)}
+
+/* ── muelles ── */
+.muelle{position:fixed;top:var(--barra);bottom:0;z-index:10;display:flex;flex-direction:column;background:var(--panel);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:width .18s ease}
+#taller{left:0;width:var(--w,352px);border-right:1px solid var(--linea)}
+#taller[data-hoja=codigo]{--w:min(720px,54vw)}
+#taller[data-hoja=ia]{--w:380px}
+#taller[data-hoja=biblioteca]{--w:404px}
+#mesa{right:0;width:304px;border-left:1px solid var(--linea)}
+.muelle.plegado{bottom:auto;width:auto !important;border-bottom:1px solid var(--linea)}
+.muelle.plegado .hoja{display:none !important}
+.pestanas{display:flex;align-items:stretch;border-bottom:1px solid var(--linea);flex:none}
+.muelle.plegado .pestanas{border-bottom:0}
+.pestanas button{background:transparent;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:12px 13px 10px;color:var(--tenue);
+  font-family:var(--f-marca);font-size:10.5px;letter-spacing:.03em;white-space:nowrap}
+.pestanas button:hover{color:var(--texto)}
+.pestanas button[aria-selected=true]{color:var(--texto);border-bottom-color:var(--acento)}
+.muelle.plegado .pestanas button[aria-selected=true]{border-bottom-color:transparent;color:var(--gris)}
+.hoja{display:none;flex:1;min-height:0;overflow:auto;padding:16px 16px 28px;scrollbar-width:thin;scrollbar-color:var(--linea2) transparent}
+.hoja.viva{display:block}
+#hoja-codigo.viva{display:flex;flex-direction:column;gap:10px;overflow:hidden;padding-bottom:14px}
+
+h2{font:500 12px/1.3 var(--f);color:var(--tenue);margin:22px 0 9px}
+h2:first-child{margin-top:0}
+h2 small{font-weight:400;font-size:11.5px}
+p{margin:0 0 10px}
+.nota{font-size:12px;color:var(--tenue);margin:10px 0 0}
+.nota a{color:var(--gris)}
+.vacio{font-size:12.5px;color:var(--tenue);margin:4px 0}
+.fila{display:flex;flex-wrap:wrap;gap:6px}
+.fila > *{flex:1 1 auto}
+
+.b{background:transparent;border:1px solid var(--linea2);border-radius:4px;padding:8px 11px;color:var(--texto);font-size:12.5px;line-height:1.2;text-align:center}
+.b:hover{border-color:var(--acento);color:var(--acento)}
+.b:disabled{opacity:.45;cursor:default;border-color:var(--linea);color:var(--gris)}
+.b.principal{background:var(--acento);border-color:var(--acento);color:#000;font-weight:600;transition:background-color .8s,border-color .8s}
+.b.principal:hover{color:#000;filter:brightness(1.12)}
+.b.grabando{border-color:var(--mal);color:var(--mal)}
+#generar{width:100%;padding:13px;font-family:var(--f-marca);font-weight:400;font-size:14px;letter-spacing:.04em;margin-bottom:6px}
+.dados .b{padding:7px 4px;font-size:12px;color:var(--gris)}
+.semilla{font-size:12px;color:var(--tenue);margin:9px 0 0}
+.semilla button{background:none;border:0;padding:0 2px;color:var(--gris);font:400 11.5px var(--f-codigo);font-stretch:80%;border-bottom:1px dotted var(--tenue)}
+.semilla button:hover{color:var(--acento)}
+
+.rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.pastilla{background:transparent;border:1px solid var(--linea);border-radius:3px;padding:6px 3px;color:var(--gris);font-size:12px;line-height:1.2;
+  text-transform:lowercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pastilla:hover{border-color:var(--linea2);color:var(--texto)}
+.pastilla[aria-pressed=true]{background:var(--acento);border-color:var(--acento);color:#000;font-weight:600;transition:background-color .8s,border-color .8s}
+.pastilla.capa{border-style:dashed;border-color:var(--acento);color:var(--acento)}
+.llave{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--gris);cursor:pointer;padding:3px 0}
+.llave input{accent-color:var(--acento);width:14px;height:14px;margin:0}
+select.campo,input.campo,textarea.campo{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--linea2);border-radius:4px;padding:7px 8px;color:var(--texto);font-size:12.5px}
+select.campo option{background:#0b0b10}
+textarea.campo{resize:vertical;line-height:1.45;min-height:84px}
+.campo:focus{outline:0;border-color:var(--acento)}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.rotulo{display:block;font-size:12px;color:var(--tenue);margin:12px 0 5px}
+#suelto{border:1px solid var(--linea2);border-radius:4px;padding:10px 12px;font-size:12.5px;color:var(--gris);margin-bottom:14px}
+
+/* miniaturas */
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{position:relative;background:#000;border:1px solid var(--linea);border-radius:3px;padding:0;overflow:hidden;text-align:left;color:var(--gris)}
+.mini:hover{border-color:var(--acento)}
+.mini canvas,.mini img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#07070b}
+.mini span{display:block;padding:5px 7px 6px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:lowercase}
+.mini .quitar{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;border:0;background:#000b;color:#fff;font-size:12px;line-height:20px;padding:0;text-align:center;opacity:0}
+.mini:hover .quitar,.mini .quitar:focus-visible{opacity:1}
+.pieza{display:grid;grid-template-columns:132px 1fr;gap:11px;width:100%;background:transparent;border:1px solid var(--linea);border-radius:3px;padding:0;margin-bottom:8px;overflow:hidden;text-align:left}
+.pieza:hover{border-color:var(--acento)}
+.pieza canvas{display:block;width:132px;height:100%;min-height:86px;object-fit:cover;background:#07070b}
+.pieza div{padding:8px 10px 9px 0}
+.pieza strong{display:block;font-weight:600;font-size:13px;color:var(--texto)}
+.pieza em{display:block;font-style:normal;font-size:11.5px;color:var(--acento);margin:1px 0 4px}
+.pieza span{display:block;font-size:11.5px;line-height:1.4;color:var(--tenue)}
+
+/* ── controles ── */
+.ctl{display:grid;grid-template-columns:1fr auto;gap:1px 8px;align-items:center;margin-bottom:9px}
+.ctl > label,.ctl > .tit{font-size:12.5px;color:var(--gris);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctl .der{display:flex;align-items:center;gap:6px}
+.ctl output{font:400 10.5px/1 var(--f-codigo);font-stretch:80%;color:var(--texto);min-width:34px;text-align:right}
+.ctl input[type=range]{grid-column:1/-1}
+.ctl input[type=color]{width:44px;height:22px;padding:0;border:1px solid var(--linea2);border-radius:3px;background:none;cursor:pointer}
+.ctl select{grid-column:1/-1;margin-top:3px}
+.ctl .fila{grid-column:1/-1;margin-top:4px}
+.ctl .fila .b{padding:5px 6px;font-size:11.5px}
+.nota-audio{width:20px;height:18px;border:1px solid var(--linea);border-radius:3px;background:transparent;color:var(--tenue);font-size:10px;line-height:1;padding:0}
+.nota-audio:hover{border-color:var(--linea2);color:var(--texto)}
+.nota-audio.atada{background:var(--acento);border-color:var(--acento);color:#000;font-weight:600}
+.cancha{grid-column:1/-1;position:relative;height:92px;margin-top:4px;border:1px solid var(--linea2);border-radius:3px;background:rgba(0,0,0,.4);cursor:crosshair;touch-action:none}
+.cancha i{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--acento);pointer-events:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:18px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--acento) var(--p,50%),var(--linea2) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-5px;border-radius:50%;background:var(--texto);border:0}
+input[type=range]::-moz-range-track{height:2px;background:var(--linea2)}
+input[type=range]::-moz-range-progress{height:2px;background:var(--acento)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--texto);border:0}
+
+.medidor{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:8px;font-size:12px;color:var(--gris);margin-bottom:5px}
+.medidor div{height:3px;background:var(--linea)}
+.medidor i{display:block;height:100%;width:0;background:var(--acento)}
+
+/* ── editor ── */
+.herr{display:flex;gap:6px;flex:none}
+.herr .campo{width:auto;flex:0 1 150px;padding:6px 6px;font-size:12px}
+.herr .b{padding:6px 10px;font-size:12px}
+.ed{flex:1;min-height:0;display:grid;grid-template-columns:auto 1fr;border:1px solid var(--linea);border-radius:3px;background:rgba(0,0,0,.42);
+  font:400 12px/19px var(--f-codigo);font-stretch:80%}
+.ed-num{overflow:hidden;padding:10px 0;color:var(--tenue);user-select:none;-webkit-user-select:none;min-width:38px;text-align:right}
+.ed-num i{display:block;font-style:normal;padding:0 8px 0 10px;height:19px}
+.ed-num i.err{background:var(--mal);color:#000}
+.ed-cuerpo{position:relative;overflow:hidden}
+.ed-pinta,.ed-texto{position:absolute;inset:0;margin:0;padding:10px 12px;border:0;font:inherit;line-height:inherit;letter-spacing:0;white-space:pre;tab-size:2;-moz-tab-size:2}
+.ed-pinta{overflow:hidden;pointer-events:none;color:var(--texto)}
+.ed-texto{overflow:auto;resize:none;background:transparent;color:transparent;caret-color:var(--acento);outline:0;scrollbar-width:thin;scrollbar-color:var(--linea2) transparent}
+.ed-marcas{position:absolute;left:0;top:10px;pointer-events:none}
+.ed-marcas div{position:absolute;left:0;width:6000px;background:rgba(255,84,112,.17)}
+.k-com{color:#75758a}.k-cab{color:#a3a1b8}.k-pre{color:#ff9db0}.k-num{color:#ffd28a}.k-tip{color:var(--acento)}.k-isf{color:#7de8ff}.k-fn{color:#cfccff}
+#errores{flex:none;max-height:112px;overflow:auto;font:400 11px/1.5 var(--f-codigo);font-stretch:80%}
+#errores button{display:block;width:100%;text-align:left;background:none;border:0;padding:2px 0;color:var(--mal);font:inherit}
+#errores button:hover{text-decoration:underline}
+#notaCodigo{flex:none;margin:0}
+
+#iaLog{margin-top:12px;font-size:12px;line-height:1.5}
+#iaLog div{padding:3px 0 3px 12px;border-left:2px solid var(--linea2);color:var(--gris);margin-bottom:3px}
+#iaLog .ok{border-left-color:var(--bien);color:var(--texto)}
+#iaLog .mal{border-left-color:var(--mal);color:var(--mal)}
+#iaLog .aviso{color:var(--tenue)}
+details{margin-top:18px;border-top:1px solid var(--linea);padding-top:12px}
+summary{cursor:pointer;font-size:12.5px;color:var(--gris)}
+
+#aviso{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);z-index:40;max-width:min(560px,90vw);background:#000;border:1px solid var(--linea2);
+  border-radius:4px;padding:9px 14px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s}
+#aviso.ver{opacity:1;transform:translateX(-50%)}
+#aviso.mal{border-color:var(--mal);color:var(--mal)}
+#suelta{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#000a;border:2px dashed var(--acento);font-family:var(--f-marca);font-size:15px;pointer-events:none}
+#suelta.ver{display:grid}
+#sinGl{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;text-align:center;background:#000;font-size:15px}
+.teclas{margin-top:22px;line-height:1.9}
+kbd{font:400 10px var(--f-codigo);font-stretch:80%;color:var(--gris);border:1px solid var(--linea2);border-radius:3px;padding:1px 4px}
+
+body.zen #barra,body.zen .muelle{opacity:0;pointer-events:none}
+#barra,.muelle{transition:opacity .25s, width .18s ease}
+
+@media (max-width:1180px){ #fps{display:none} }
+@media (max-width:860px){
+  /* en el teléfono las dos tiras de pestañas quedan fijas abajo y la hoja abierta se apoya encima */
+  #barra{gap:4px;padding:0 6px 0 12px}
+  #nombre{width:auto;flex:1}
+  .solo-ancho,.a-labs{display:none}
+  .muelle,.muelle.plegado{position:static;width:auto !important;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .muelle .pestanas{position:fixed;left:0;right:0;z-index:12;height:43px;overflow-x:auto;background:rgba(3,3,6,.94);border:0;border-top:1px solid var(--linea)}
+  #taller .pestanas{bottom:0}
+  #mesa .pestanas{bottom:43px}
+  .pestanas button{flex:1;padding:12px 8px 10px;margin:0}
+  .muelle .hoja.viva{position:fixed;left:0;right:0;bottom:86px;z-index:11;max-height:54vh;background:rgba(3,3,6,.94);border-top:1px solid var(--linea)}
+  #hoja-codigo.viva{height:54vh}
+}
+@media (max-width:560px){ #nombre{display:none} #barra .hueco{flex:1} }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms !important}}
+</style>
+<script defer src="/analitica/hg.js"></script>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Vista del shader"></canvas>
+
+<header id="barra">
+  <a class="marca" href="/labs/" title="Volver a Labs">ZETA <b>SHADERS</b></a>
+  <input id="nombre" aria-label="Nombre del shader" spellcheck="false" autocomplete="off">
+  <button id="estado" type="button" title="Ver el código">en vivo</button>
+  <span class="hueco"></span>
+  <button class="mini-b" id="bAtras" title="Shader anterior (←)" aria-label="Shader anterior">←</button>
+  <button class="mini-b" id="bAdelante" title="Shader siguiente (→)" aria-label="Shader siguiente">→</button>
+  <button class="mini-b" id="bPausa" aria-pressed="false" title="Pausar el tiempo (espacio)">Pausa</button>
+  <button class="mini-b solo-ancho" id="bCero" title="Volver al segundo cero y vaciar la memoria del shader">Desde cero</button>
+  <select id="calidad" class="solo-ancho" aria-label="Resolución de la vista" title="Resolución de la vista">
+    <option value="auto">resolución automática</option><option value="540">540p</option><option value="720">720p</option><option value="1080">1080p</option><option value="nativa">la de la pantalla</option>
+  </select>
+  <span id="fps"></span>
+  <button class="mini-b solo-ancho" id="bPantalla" title="Pantalla completa (F)">Pantalla completa</button>
+  <a class="a-labs" href="/labs/">Labs</a>
+</header>
+
+<section id="taller" class="muelle" data-hoja="forja" aria-label="Crear el shader">
+  <div class="pestanas" role="tablist">
+    <button role="tab" data-hoja="forja" aria-selected="true">Forja</button>
+    <button role="tab" data-hoja="codigo" aria-selected="false">Código</button>
+    <button role="tab" data-hoja="ia" aria-selected="false">IA</button>
+    <button role="tab" data-hoja="biblioteca" aria-selected="false">Biblioteca</button>
+  </div>
+
+  <div class="hoja viva" id="hoja-forja" role="tabpanel">
+    <div id="suelto" hidden>Este shader ya no sigue la receta: lo cambiaste a mano o vino de otro lado. Si generás o elegís una familia, la forja arma uno nuevo.</div>
+    <button class="b principal" id="generar" title="Receta nueva (G)">Generar</button>
+    <div class="fila dados">
+      <button class="b" data-dado="encuadre" title="Solo el encuadre (R)">Encuadre</button>
+      <button class="b" data-dado="paleta" title="Solo los colores (P)">Paleta</button>
+      <button class="b" data-dado="efectos" title="Solo los efectos (E)">Efectos</button>
+      <button class="b" data-dado="familia" title="Otra familia con la misma receta">Familia</button>
+      <button class="b" id="mutar" title="Una prima cercana (M)">Mutar</button>
+    </div>
+    <p class="semilla">Semilla <button id="semilla" title="Escribir una semilla"></button></p>
+
+    <h2>Familia</h2>
+    <div class="rejilla" id="familias"></div>
+
+    <h2>Segunda capa <small>— otra familia mezclada con la primera</small></h2>
+    <label class="llave"><input type="checkbox" id="capaOn"> Mezclar dos familias</label>
+    <div class="par" id="capaOpc">
+      <select class="campo" id="capaFam" aria-label="Familia de la segunda capa"></select>
+      <select class="campo" id="capaMez" aria-label="Cómo se mezclan"></select>
+    </div>
+
+    <h2>Efectos <small>— los prendidos quedan como perillas</small></h2>
+    <div class="rejilla" id="efectos"></div>
+
+    <h2>Tratamiento</h2>
+    <div class="rejilla" id="toggles"></div>
+
+    <h2>Variantes</h2>
+    <button class="b" id="variar" style="width:100%">Mostrar ocho variantes de este</button>
+    <div class="minis" id="variantes" style="margin-top:8px"></div>
+
+    <p class="nota teclas">Con el teclado: <kbd>G</kbd> generar, <kbd>R</kbd> encuadre, <kbd>P</kbd> paleta, <kbd>E</kbd> efectos, <kbd>M</kbd> mutar, <kbd>←</kbd> <kbd>→</kbd> ir y volver, <kbd>espacio</kbd> pausa, <kbd>F</kbd> pantalla completa, <kbd>H</kbd> esconder la interfaz.</p>
+  </div>
+
+  <div class="hoja" id="hoja-codigo" role="tabpanel">
+    <div class="herr">
+      <select class="campo" id="masControl" aria-label="Agregar una perilla">
+        <option value="">Agregar perilla…</option><option value="float">número</option><option value="color">color</option><option value="bool">sí / no</option>
+        <option value="point2D">punto</option><option value="long">lista</option><option value="image">imagen</option><option value="audioFFT">espectro de audio</option>
+      </select>
+      <button class="b" id="promover" title="Cada «const float x = 1.0;» pasa a ser una perilla">Constantes a perillas</button>
+      <span class="hueco"></span>
+      <button class="b" id="arreglarIA" hidden>Arreglar con IA</button>
+    </div>
+    <div id="editor"></div>
+    <div id="errores"></div>
+    <p class="nota" id="notaCodigo">Pegá código de Shadertoy, de The Book of Shaders o GLSL suelto: se convierte a ISF solo.</p>
+  </div>
+
+  <div class="hoja" id="hoja-ia" role="tabpanel">
+    <label class="rotulo" for="pedido" style="margin-top:0">Qué querés ver</label>
+    <textarea class="campo" id="pedido" rows="4" placeholder="un océano de mercurio con relámpagos violetas, lento"></textarea>
+    <div class="fila" style="margin-top:8px">
+      <button class="b principal" id="iaNuevo">Crear shader</button>
+      <button class="b" id="iaCambiar" title="Le pasa el shader que está en pantalla y le pide ese cambio">Cambiar el actual</button>
+    </div>
+    <div id="iaLog" aria-live="polite"></div>
+    <details id="iaCuenta">
+      <summary>Modelo y clave</summary>
+      <label class="rotulo" for="iaProv">Proveedor</label>
+      <select class="campo" id="iaProv"></select>
+      <label class="rotulo" for="iaModelo">Modelo</label>
+      <input class="campo" id="iaModelo" list="iaModelos" spellcheck="false" autocomplete="off"><datalist id="iaModelos"></datalist>
+      <label class="rotulo" for="iaClave">Clave de API</label>
+      <input class="campo" id="iaClave" type="password" autocomplete="off" spellcheck="false">
+      <p class="nota">La clave es tuya: queda guardada en este navegador y viaja directo al proveedor que elegiste. <a id="iaEnlace" target="_blank" rel="noopener">Conseguir una clave</a></p>
+    </details>
+  </div>
+
+  <div class="hoja" id="hoja-biblioteca" role="tabpanel">
+    <div class="fila">
+      <button class="b principal" id="guardar" title="Guardar en este navegador (⌘S en el editor)">Guardar el actual</button>
+      <button class="b" id="abrir">Abrir archivo…</button>
+      <input type="file" id="archivo" accept=".fs,.frag,.glsl,.isf,.txt" hidden>
+    </div>
+    <h2>Míos</h2>
+    <div class="minis" id="mios"></div>
+    <p class="vacio" id="miosVacio">Lo que guardes aparece acá. También podés soltar un .fs sobre la página.</p>
+    <div id="viejos" hidden>
+      <h2>Presets que tenías en The Forge</h2>
+      <div class="fila" id="viejosLista"></div>
+    </div>
+    <h2>Para empezar <small>— cada uno muestra una técnica</small></h2>
+    <div id="piezas"></div>
+  </div>
+</section>
+
+<aside id="mesa" class="muelle" data-hoja="controles" aria-label="Controles, audio y salida">
+  <div class="pestanas" role="tablist">
+    <button role="tab" data-hoja="controles" aria-selected="true">Controles</button>
+    <button role="tab" data-hoja="audio" aria-selected="false">Audio</button>
+    <button role="tab" data-hoja="salida" aria-selected="false">Salida</button>
+  </div>
+
+  <div class="hoja viva" id="hoja-controles" role="tabpanel">
+    <div id="controles"></div>
+    <button class="b" id="aInicio" style="width:100%;margin-top:8px">Volver a los valores del shader</button>
+  </div>
+
+  <div class="hoja" id="hoja-audio" role="tabpanel">
+    <div class="fila">
+      <button class="b" id="mic">Micrófono</button>
+      <button class="b" id="tema">Cargar un tema…</button>
+      <input type="file" id="temaArchivo" accept="audio/*" hidden>
+    </div>
+    <button class="b" id="audioOff" style="width:100%;margin-top:6px" hidden>Apagar el audio</button>
+    <h2>Lo que escucha</h2>
+    <div id="medidores"></div>
+    <div class="ctl" style="margin-top:14px"><label for="audioCant">Cuánto mueve las perillas</label><span class="der"><output id="audioCantV"></output></span>
+      <input type="range" id="audioCant" min="0" max="1.5" step="0.01" value="0.8"></div>
+    <h2>Qué mueve</h2>
+    <div id="audioMapa"></div>
+    <p class="nota">En Controles, cada perilla numérica tiene un botón ♪: tocalo para elegir qué banda la mueve.</p>
+  </div>
+
+  <div class="hoja" id="hoja-salida" role="tabpanel">
+    <h2>Imagen y video</h2>
+    <div class="par" style="margin-top:0">
+      <select class="campo" id="formato" aria-label="Formato"></select>
+      <select class="campo" id="duracion" aria-label="Duración del video"><option value="5">5 segundos</option><option value="10" selected>10 segundos</option><option value="20">20 segundos</option></select>
+    </div>
+    <div class="fila" style="margin-top:6px">
+      <button class="b" id="sPng">Imagen PNG</button>
+      <button class="b" id="sMp4" title="Se calcula cuadro por cuadro y cierra sin salto">Video MP4 en loop</button>
+      <button class="b" id="sWebm" title="Graba lo que pasa en pantalla, con audio reactivo y todo">Grabar en vivo</button>
+    </div>
+    <h2>VDMX, Resolume, Millumin</h2>
+    <div class="fila">
+      <button class="b" id="sFs" title="Bajar el .fs (S)">Bajar .fs</button>
+      <button class="b" id="sCopiar">Copiar ISF</button>
+    </div>
+    <button class="b" id="sCompleto" style="width:100%;margin-top:6px" title="Un solo archivo con todas las familias en un desplegable y todos los efectos como perillas" hidden>Bajar .fs con las 46 familias</button>
+    <p class="nota" id="notaHost"></p>
+    <h2>Web</h2>
+    <div class="fila">
+      <button class="b" id="sHtml" title="Un archivo que corre solo, sin dependencias: sirve de fondo de una página">Bajar página HTML</button>
+      <button class="b" id="sToy">Copiar para Shadertoy</button>
+    </div>
+    <h2>Compartir</h2>
+    <button class="b" id="sEnlace" style="width:100%">Copiar enlace a este shader</button>
+  </div>
+</aside>
+
+<div id="aviso" role="status" aria-live="polite"></div>
+<div id="suelta">Soltá el archivo</div>
+<div id="sinGl" hidden>Este navegador no tiene WebGL2, que es lo que usa ZETA SHADERS para dibujar. Probá con Chrome, Edge, Firefox o Safari al día.</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
